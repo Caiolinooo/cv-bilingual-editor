@@ -1,6 +1,6 @@
 # Bilingual CV editor (EN/PT) with Chromium PDF export
 
-Version **1.1.0**.
+Version **1.1.1**.
 
 **PT:** Editor HTML bilingue (EN/PT) com export PDF via Playwright/Chromium (não html2canvas como motor principal). Ver também [`LEIA-ME.md`](LEIA-ME.md).
 

@@ -1,11 +1,18 @@
 # Changelog
 
+## 1.1.1 — 2026-10-29
+
+- Restore experience bullets removed in 1.1.0, taken from the CV before merge `820aa6a9` (`^1`). Owner / Director keeps the SmartStore documentation bullets. Technical Drafter II keeps the former BRTech3D survey-operator bullet. Automation Technician has empty bullets in EN and PT: the two sentences belong only to Training Specialist.
+- Master Serviços (Macaé, Oct 2023 – Mar 2024): the title is Laser Scanner Operator III / Operador de Laser Scanner III. The laser-scanner bullets stay on that role.
+- LinkedIn companies, titles, dates, locations, and the four exact descriptions stay as in 1.1.0: Python Developer (three sentences), Training Specialist, Technical Team Lead, and Technician (CRM). New roles with no prior text (TechFix, Jackkk Comercial assistant, Product Support) are not given invented bullets.
+- No Supabase write.
+
 ## 1.1.0 — 2026-10-29
 
 - CV data sync (EN/PT `DEFAULT_CV`) to the LinkedIn source: company names, titles, dates, and locations. `package.json` version set to `1.1.0` (minor above the existing `v1.0.0` tag; the manifest had no version field). No git tag.
 - Experience order follows the source. ABZ is System Analyst / Analista de Sistemas (Mar 2025 – Present, Brazil, on-site); existing ABZ bullets kept. micro1 stays AI Specialist (Contract) with the San Francisco County, CA, US, Remote location; bullets kept.
 - SmartStore is Owner / Director (May 2021 – Present, Rio das Ostras, RJ). The combined "SmartStore / Jackkk Connection" documentation role is gone; those bullets were not moved (they do not match Owner / Director).
-- BRtech3D is two parallel roles (Mar 2024 – Mar 2025): Technical Drafter II at BRtech3D Laser Scanning Solutions (Macaé, RJ, hybrid; no bullets in the source) and Python Developer at BRTech3D (existing Python/PostGIS bullets kept). "Laser Master Engineering Services" is Master Serviços, Designer III / Projetista III (Oct 2023 – Mar 2024, Macaé, RJ, on-site). Laser-scanning bullets were not kept (they do not match Designer III). Removed "Topographical Survey Operator II" (Dec 2022 – Aug 2023); that role is not in the source.
+- BRtech3D is two parallel roles (Mar 2024 – Mar 2025): Technical Drafter II at BRtech3D Laser Scanning Solutions (Macaé, RJ, hybrid; no bullets in the source) and Python Developer at BRTech3D (existing Python/PostGIS bullets kept). "Laser Master Engineering Services" is Master Serviços (Oct 2023 – Mar 2024, Macaé, RJ, on-site). The job title for that role was corrected in 1.1.1. Removed "Topographical Survey Operator II" (Dec 2022 – Aug 2023); that role is not in the source.
 - Added TechFix (Partner / Systems Analyst, Feb 2018 – Dec 2018, Rio das Ostras), Jackkk Connection Comercial Automation Technician (Apr 2021 – Apr 2022, Macaé, RJ), and Jackkk Comercial onshore e offshore Industrial Automation Technical Assistant (Jun 2017 – Dec 2017, Granja dos Cavaleiros, Macaé). Training Specialist at Jackkk Connection Comercial keeps the training bullets (May 2017 – Mar 2021; source has no location).
 - Diesel Line Cambuí split into Technical Team Lead (Aug 2016 – May 2017; LinkedIn lead sentences kept), Product Support (Aug 2015 – May 2017, Rio das Ostras; no bullets), and Technician (Oct 2015 – Aug 2016; the career/CRM sentence). BRTech3D Python Developer bullets are the three LinkedIn sentences.
 - Education: Centro Universitário UniFatecie, May 2024 – May 2027 (expected); Instituto Federal Fluminense (high school, industrial automation, no dates in the source); Alternativa Colégio, 2013 – 2015; ETP Escola Técnica, 2013 – 2015 (replaces "ETP Escola Técnica Brasil", Jan 2014 – Jan 2016).
