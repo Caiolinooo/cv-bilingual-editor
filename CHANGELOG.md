@@ -2,7 +2,7 @@
 
 ## 1.1.2 — 2026-10-29
 
-- `DEFAULT_CV` now projects exactly to the approved v1.1.2 public JSON (PT sha256 `ae947448ac11dc2087247d874effe3750378375bcb05dc1abe5ab327eb292668`, EN sha256 `872004d765044d666a101f269dd56fcdc7bb46a59fb449885366ae9febc33ee5`). Owner / Director has 7 bullets. Each language has 42 experience bullets. `GET /api/cv` without Supabase is covered by `lib/cv-v112.test.ts`.
+- `DEFAULT_CV` now projects exactly to the approved v1.1.2 public JSON (PT sha256 `e4c6055bef6a0a51cbb0280655ab554a75e71a2c57d33e335048db2f47fae901`, EN sha256 `42c91bfacba7dd0d37b1dced1327fbd3f9d3c4d6694f872501060ff8daf6f67f`). Owner / Director has 8 bullets and Laser Scanner Operator III has 5, after the v1.1.1 sentences were appended. Each language has 45 experience bullets. `GET /api/cv` without Supabase is covered by `lib/cv-v112.test.ts`.
 
 ## 1.1.1 — 2026-10-29
 

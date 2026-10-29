@@ -5,8 +5,8 @@ import { describe, it } from "node:test";
 import { handleCvGet } from "./cv.ts";
 
 const CANONICAL_SHA256 = {
-  pt: "ae947448ac11dc2087247d874effe3750378375bcb05dc1abe5ab327eb292668",
-  en: "872004d765044d666a101f269dd56fcdc7bb46a59fb449885366ae9febc33ee5",
+  pt: "e4c6055bef6a0a51cbb0280655ab554a75e71a2c57d33e335048db2f47fae901",
+  en: "42c91bfacba7dd0d37b1dced1327fbd3f9d3c4d6694f872501060ff8daf6f67f",
 } as const;
 
 function sortValue(value: unknown): unknown {
