@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.0 — 2026-10-29
+
+- CV data sync (EN/PT `DEFAULT_CV`) to the LinkedIn source: company names, titles, dates, and locations. `package.json` version set to `1.1.0` (minor above the existing `v1.0.0` tag; the manifest had no version field). No git tag.
+- Experience order follows the source. ABZ is System Analyst / Analista de Sistemas (Mar 2025 – Present, Brazil, on-site); existing ABZ bullets kept. micro1 stays AI Specialist (Contract) with the San Francisco County, CA, US, Remote location; bullets kept.
+- SmartStore is Owner / Director (May 2021 – Present, Rio das Ostras, RJ). The combined "SmartStore / Jackkk Connection" documentation role is gone; those bullets were not moved (they do not match Owner / Director).
+- BRtech3D is two parallel roles (Mar 2024 – Mar 2025): Technical Drafter II at BRtech3D Laser Scanning Solutions (Macaé, RJ, hybrid; no bullets in the source) and Python Developer at BRTech3D (existing Python/PostGIS bullets kept). "Laser Master Engineering Services" is Master Serviços, Designer III / Projetista III (Oct 2023 – Mar 2024, Macaé, RJ, on-site). Laser-scanning bullets were not kept (they do not match Designer III). Removed "Topographical Survey Operator II" (Dec 2022 – Aug 2023); that role is not in the source.
+- Added TechFix (Partner / Systems Analyst, Feb 2018 – Dec 2018, Rio das Ostras), Jackkk Connection Comercial Automation Technician (Apr 2021 – Apr 2022, Macaé, RJ), and Jackkk Comercial onshore e offshore Industrial Automation Technical Assistant (Jun 2017 – Dec 2017, Granja dos Cavaleiros, Macaé). Training Specialist at Jackkk Connection Comercial keeps the training bullets (May 2017 – Mar 2021; source has no location).
+- Diesel Line Cambuí split into Technical Team Lead (Aug 2016 – May 2017; LinkedIn lead sentences kept), Product Support (Aug 2015 – May 2017, Rio das Ostras; no bullets), and Technician (Oct 2015 – Aug 2016; the career/CRM sentence). BRTech3D Python Developer bullets are the three LinkedIn sentences.
+- Education: Centro Universitário UniFatecie, May 2024 – May 2027 (expected); Instituto Federal Fluminense (high school, industrial automation, no dates in the source); Alternativa Colégio, 2013 – 2015; ETP Escola Técnica, 2013 – 2015 (replaces "ETP Escola Técnica Brasil", Jan 2014 – Jan 2016).
+- New Certifications section, same entries as the source (names, issuers, dates, credential IDs). The source spelling "Micro1 Hackaton 2026" is kept.
+- Headline set to the LinkedIn line (PT as published; EN is the faithful translation). Summary, projects, skills, languages, and contact fields were not rewritten. No new metrics or technologies. Browsers with a saved CV in `localStorage` (`caio_cv_editor_v1`) still show the old experience until "Reset to factory default"; a missing `certifications` array is filled from the factory default.
+- Training Specialist (Jackkk Connection Comercial, May 2017 – Mar 2021) keeps the two LinkedIn sentences as bullets. PT is the source text; EN is the faithful translation. README and LEIA-ME cite version 1.1.0.
+- PDF export (`editor/export_cv_pdf.py`) lets `.job-meta` wrap (`white-space: normal`, `max-width: 46%`). That line break is required so long company names and locations fit on the page.
+- Public read-only `GET /api/cv?lang=pt|en` projects `DEFAULT_CV` from the editor HTML (headline, public contact, experience, education, certifications). No auth cookie. CORS only for `https://landingpage.caiodev.app`. `Cache-Control: s-maxage=3600, stale-while-revalidate`. No database or KV: browser Save stays in `localStorage` and is not part of this response.
+- `public.cv_data` migration (create-only, shared Supabase project). `GET /api/cv` reads the published row and falls back to embedded `DEFAULT_CV` when env, the row, or the request fails. A Supabase hit uses `Cache-Control: s-maxage=3600, stale-while-revalidate`. The embedded fallback uses `Cache-Control: public, s-maxage=60`. `POST /api/cv` upserts `pt` and `en` with `SUPABASE_SERVICE_ROLE_KEY` after the existing session check. Editor Save publishes; `localStorage` stays the draft. Migration is not applied from this repo.
+
 ## 2026-10-06
 
 - CV tailored (EN/PT `DEFAULT_CV`) for backend / developer-tools Software Engineer roles (JD keywords: TypeScript, Node.js, APIs, SDKs, CLI, auth, rate limits).

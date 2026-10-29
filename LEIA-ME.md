@@ -1,12 +1,14 @@
 # Editor de CV bilingue (EN/PT) — PDF via Chromium
 
+Versão **1.1.0**.
+
 Espelho curto do [README.md](README.md) (inglês é o documento principal).
 
 ## O que é
 
 Editor HTML em um arquivo, com troca EN | PT, edição/preview, e export PDF estável via Playwright Chromium (`page.pdf`). html2canvas/html2pdf **não** é o motor principal.
 
-O site agora é **Next.js (App Router)**. Sem sessão válida o visitante só vê `/login`; o editor não é público.
+O site agora é **Next.js (App Router)**. Sem sessão válida o visitante só vê `/login`; o editor não é público. Exceção: `GET /api/cv?lang=pt|en` é JSON público de leitura (schema no [README](README.md)). Ele lê `public.cv_data` no Supabase e, se a linha ou o ambiente faltarem, usa o `DEFAULT_CV` do HTML. **Save** publica com `POST /api/cv` (cookie de sessão). O `localStorage` continua rascunho.
 
 ## Auth
 
