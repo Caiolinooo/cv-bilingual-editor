@@ -2,7 +2,7 @@
 
 ## 1.1.1 — 2026-10-29
 
-- Restore experience bullets removed in 1.1.0, taken from the CV before merge `820aa6a9` (`^1`). Owner / Director keeps the SmartStore documentation bullets. Technical Drafter II keeps the former BRTech3D survey-operator bullet. Designer III keeps the former Laser Master survey-operator bullets. Automation Technician keeps the bullets from the former combined training role.
+- Restore experience bullets removed in 1.1.0, taken from the CV before merge `820aa6a9` (`^1`). Owner / Director keeps the SmartStore documentation bullets. Technical Drafter II keeps the former BRTech3D survey-operator bullet. Designer III keeps the former Laser Master survey-operator bullets. Automation Technician has empty bullets in EN and PT: the two sentences belong only to Training Specialist.
 - LinkedIn companies, titles, dates, locations, and the four exact descriptions stay as in 1.1.0: Python Developer (three sentences), Training Specialist, Technical Team Lead, and Technician (CRM). New roles with no prior text (TechFix, Jackkk Comercial assistant, Product Support) are not given invented bullets.
 - No Supabase write.
 
