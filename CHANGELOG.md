@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 — 2026-10-29
+
+- Restore experience bullets removed in 1.1.0, taken from the CV before merge `820aa6a9` (`^1`). Owner / Director keeps the SmartStore documentation bullets. Technical Drafter II keeps the former BRTech3D survey-operator bullet. Designer III keeps the former Laser Master survey-operator bullets. Automation Technician keeps the bullets from the former combined training role.
+- LinkedIn companies, titles, dates, locations, and the four exact descriptions stay as in 1.1.0: Python Developer (three sentences), Training Specialist, Technical Team Lead, and Technician (CRM). New roles with no prior text (TechFix, Jackkk Comercial assistant, Product Support) are not given invented bullets.
+- No Supabase write.
+
 ## 1.1.0 — 2026-10-29
 
 - CV data sync (EN/PT `DEFAULT_CV`) to the LinkedIn source: company names, titles, dates, and locations. `package.json` version set to `1.1.0` (minor above the existing `v1.0.0` tag; the manifest had no version field). No git tag.
