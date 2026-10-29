@@ -61,7 +61,7 @@ async def export_lang(lang: str) -> Path:
             const t = h.querySelector('.job-title');
             const m = h.querySelector('.job-meta');
             if (t) t.style.textAlign = 'left';
-            if (m) { m.style.textAlign = 'right'; m.style.whiteSpace = 'nowrap'; }
+            if (m) { m.style.textAlign = 'right'; m.style.whiteSpace = 'normal'; m.style.maxWidth = '46%'; }
           });
           const st = document.createElement('style');
           st.textContent = '.job{break-inside:avoid!important;page-break-inside:avoid!important;}h3,.job-header{break-inside:avoid!important;page-break-inside:avoid!important;break-after:avoid!important;page-break-after:avoid!important;}section{break-inside:auto;page-break-inside:auto;}';

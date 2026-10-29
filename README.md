@@ -1,12 +1,14 @@
 # Bilingual CV editor (EN/PT) with Chromium PDF export
 
+Version **1.1.0**.
+
 **PT:** Editor HTML bilingue (EN/PT) com export PDF via Playwright/Chromium (não html2canvas como motor principal). Ver também [`LEIA-ME.md`](LEIA-ME.md).
 
 ## What it is
 
 A single-file HTML resume editor with EN | PT switching, live edit/preview, and print-stable PDF export through Playwright Chromium (`page.pdf`). html2canvas / html2pdf is not the primary engine (it cropped the left edge and mishandled flex/grid headers).
 
-The site is a **minimal Next.js App Router** app. Unauthenticated visitors only see `/login`. The editor is served after a valid session cookie.
+The site is a **minimal Next.js App Router** app. Unauthenticated visitors only see `/login`, except the public read-only CV JSON at `GET /api/cv`. The editor stays behind a session cookie.
 
 ## Requirements
 
@@ -33,12 +35,69 @@ Sign out: `POST` `/api/logout` (GET does not clear the session — avoids logout
 
 Copy [`.env.example`](.env.example) to `.env.local` and fill in values locally. Never put real credentials in git, README, or examples.
 
+## Public CV JSON
+
+`GET /api/cv?lang=pt` or `GET /api/cv?lang=en` is public. It does not require the session cookie. The handler reads the published row for that `lang` from Supabase table `public.cv_data` using `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server only. If those variables are missing, the query fails, or no published row exists, the response is the embedded `DEFAULT_CV` in [`public/editor/cv_editor_caio_bilingual.html`](public/editor/cv_editor_caio_bilingual.html) — the same factory object the editor loads when `localStorage` is empty. The JSON shape below does not change between the two sources.
+
+`POST /api/cv` is behind the same session cookie as the editor. It upserts one row per language (`pt` and `en`) with the service role key. There is no browser key. The toolbar **Save** keeps a `localStorage` draft (`caio_cv_editor_v1`) and then calls this route. Typing still autosaves only the draft.
+
+Set the names in the host environment. Do not commit values. The service role key bypasses RLS; it must not use a `NEXT_PUBLIC_` prefix.
+
+| Name | Purpose |
+| --- | --- |
+| `SUPABASE_URL` | Project URL (`https://<ref>.supabase.co`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key used to read and upsert `cv_data` |
+
+The migration [`supabase/migrations/20261029144007_cv_data.sql`](supabase/migrations/20261029144007_cv_data.sql) only creates `public.cv_data` (RLS on, `SELECT` for `anon` and `authenticated` where `published` is true, no write policies). Apply it to the shared project separately. This repository does not run it.
+
+Response `Content-Type` is `application/json; charset=utf-8`. A row loaded from Supabase sends `Cache-Control: s-maxage=3600, stale-while-revalidate` and `Vary: Origin`. A fallback to the embedded `DEFAULT_CV` (missing env, request failure, or no published row) sends `Cache-Control: public, s-maxage=60`. `lang` missing or other than `en` / `pt` returns `400` with `{"error":"lang must be en or pt"}` and `Cache-Control: private, no-store`. A broken factory file returns `500` with `{"error":"CV source is unavailable"}`.
+
+CORS: `Access-Control-Allow-Origin` is set only when the request `Origin` is exactly `https://landingpage.caiodev.app`. Other origins get the JSON (servers and `curl` can read it) without that header, so a browser on another site cannot read it. `OPTIONS` returns `204` with `Access-Control-Allow-Methods: GET, OPTIONS` for that same origin only.
+
+The body is one language at a time. Keys are always in this order. Omitted on purpose: summary, projects, skills, languages, auth secrets, and anything stored only in the browser.
+
+```json
+{
+  "lang": "pt",
+  "name": "string",
+  "headline": "string",
+  "contact": {
+    "location": "string",
+    "email": "string",
+    "phone": "string",
+    "github": "string",
+    "linkedin": "string"
+  },
+  "experience": [
+    { "title": "string", "meta": "string", "bullets": ["string"] }
+  ],
+  "education": [
+    { "title": "string", "meta": "string" }
+  ],
+  "certifications": [
+    { "title": "string", "meta": "string" }
+  ]
+}
+```
+
+| Field | Source in `DEFAULT_CV` |
+| --- | --- |
+| `name` | `name` |
+| `headline` | `headline[lang]` |
+| `contact.location` | `location[lang]` |
+| `contact.email` / `phone` / `github` / `linkedin` | the same header fields the editor shows |
+| `experience[]` | `title[lang]`, `meta[lang]`, `bullets[lang]` (empty array when the role has no bullets) |
+| `education[]` | `title[lang]`, `meta[lang]` |
+| `certifications[]` | `title[lang]`, `meta[lang]` |
+
+`contact.email` and `contact.phone` are the public header already printed on the CV. They are not auth secrets.
+
 ## Quick start
 
 1. `npm install`
 2. Create `.env.local` with `AUTH_USER`, `AUTH_PASS`, and `AUTH_SECRET` (names only here — set your own values).
 3. `npm run dev` and open `http://localhost:3000`. Sign in, then the EN/PT editor loads.
-4. Use **EN** / **PT** in the toolbar. **Edit** enables contenteditable fields; **Preview** shows the print layout. **Save** writes to `localStorage`; use Export/Import JSON for backups.
+4. Use **EN** / **PT** in the toolbar. **Edit** enables contenteditable fields; **Preview** shows the print layout. Autosave writes a `localStorage` draft. **Save** publishes both languages with `POST /api/cv`. Use Export/Import JSON for backups.
 5. After changing `public/editor/cv_editor_caio_bilingual.html` on disk, hard-refresh (**Ctrl+F5**).
 
 PDF export (preferred, **local only** — not run on Vercel):
@@ -74,7 +133,7 @@ Framework: **Next.js** (`next build` / `next start`). Set `AUTH_USER`, `AUTH_PAS
 
 PDF export via Playwright remains **local** (`editor/Exportar_CV_PDF.bat` / `export_cv_pdf.py`). The Vercel deployment does not run Chromium export.
 
-The previous static rewrite `/` → editor HTML was removed so the password gate cannot be bypassed.
+The previous static rewrite `/` → editor HTML was removed so the password gate cannot be bypassed. `GET /api/cv` is excluded from that gate on purpose.
 
 Production is linked to this GitHub repo under the project owner's Vercel account.
 
