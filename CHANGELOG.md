@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 — 2026-10-29
+
+- `DEFAULT_CV` now projects exactly to the approved v1.1.2 public JSON (PT sha256 `ae947448ac11dc2087247d874effe3750378375bcb05dc1abe5ab327eb292668`, EN sha256 `872004d765044d666a101f269dd56fcdc7bb46a59fb449885366ae9febc33ee5`). Owner / Director has 7 bullets. Each language has 42 experience bullets. `GET /api/cv` without Supabase is covered by `lib/cv-v112.test.ts`.
+
 ## 1.1.1 — 2026-10-29
 
 - Restore experience bullets removed in 1.1.0, taken from the CV before merge `820aa6a9` (`^1`). Owner / Director keeps the SmartStore documentation bullets. Technical Drafter II keeps the former BRTech3D survey-operator bullet. Automation Technician has empty bullets in EN and PT: the two sentences belong only to Training Specialist.
