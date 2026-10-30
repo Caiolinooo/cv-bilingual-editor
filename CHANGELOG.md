@@ -2,7 +2,7 @@
 
 ## 1.1.2 — 2026-10-29
 
-- `DEFAULT_CV` now projects exactly to the approved v1.1.2 public JSON (PT sha256 `e4c6055bef6a0a51cbb0280655ab554a75e71a2c57d33e335048db2f47fae901`, EN sha256 `42c91bfacba7dd0d37b1dced1327fbd3f9d3c4d6694f872501060ff8daf6f67f`). Owner / Director has 8 bullets and Laser Scanner Operator III has 5, after the v1.1.1 sentences were appended. Each language has 45 experience bullets. `GET /api/cv` without Supabase is covered by `lib/cv-v112.test.ts`.
+- `DEFAULT_CV` now projects exactly to the approved v1.1.2 public JSON (PT sha256 `8c2faaac55ea3529b9705ec74a24ce3077237b74ad6e5e5e28a6eeeb3ecb4bf0`, EN sha256 `04cd102d2d8a22fef9ea9591afe5043efb0ebe4dd35a95ef30bd0233cb4aae88`). Owner / Director has 8 bullets and Laser Scanner Operator III has 5, after the v1.1.1 sentences were appended. TechFix (Partner / Systems Analyst) and the Industrial Automation Technical Assistant each have 2 bullets. Each language has 49 experience bullets. `GET /api/cv` without Supabase is covered by `lib/cv-v112.test.ts`.
 
 ## 1.1.1 — 2026-10-29
 
