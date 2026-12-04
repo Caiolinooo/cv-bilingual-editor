@@ -1,6 +1,6 @@
 # Editor de CV bilingue (EN/PT) — PDF via Chromium
 
-Versão **1.2.0**.
+Versão **1.2.1**.
 
 Espelho curto do [README.md](README.md) (inglês é o documento principal).
 
