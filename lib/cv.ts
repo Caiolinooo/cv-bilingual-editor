@@ -42,6 +42,7 @@ export type FactoryCv = {
   }>;
   education: Array<{ title: Bilingual; meta: Bilingual }>;
   certifications: Array<{ title: Bilingual; meta: Bilingual }>;
+  publications: Array<{ title: Bilingual; meta: Bilingual }>;
 };
 
 export type PublicCvEntry = {
@@ -67,6 +68,7 @@ export type PublicCv = {
   experience: PublicCvExperience[];
   education: PublicCvEntry[];
   certifications: PublicCvEntry[];
+  publications: PublicCvEntry[];
 };
 
 type CacheEntry = {
@@ -166,6 +168,8 @@ export function parseFactoryObject(raw: unknown): FactoryCv {
     experience,
     education: readEntries(raw.education, "education"),
     certifications: readEntries(raw.certifications, "certifications"),
+    publications:
+      raw.publications === undefined ? [] : readEntries(raw.publications, "publications"),
   };
 }
 
@@ -225,6 +229,10 @@ export function projectPublicCv(cv: FactoryCv, lang: CvLang): PublicCv {
       meta: pick(item.meta, lang),
     })),
     certifications: cv.certifications.map((item) => ({
+      title: pick(item.title, lang),
+      meta: pick(item.meta, lang),
+    })),
+    publications: cv.publications.map((item) => ({
       title: pick(item.title, lang),
       meta: pick(item.meta, lang),
     })),
@@ -326,6 +334,9 @@ export function coercePublicCv(value: unknown, lang: CvLang): PublicCv | null {
   const education = readPublicEntries(value.education);
   const certifications = readPublicEntries(value.certifications);
   if (!education || !certifications) return null;
+  const publications =
+    value.publications === undefined ? [] : readPublicEntries(value.publications);
+  if (!publications) return null;
   return {
     lang,
     name: value.name,
@@ -340,6 +351,7 @@ export function coercePublicCv(value: unknown, lang: CvLang): PublicCv | null {
     experience,
     education,
     certifications,
+    publications,
   };
 }
 

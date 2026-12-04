@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 - 2026-12-04
+
+Additive content update for remote AI and Data Engineer roles. No existing title, date, description, or bullet was changed or removed.
+
+- New `publications` section (EN "Publications", PT "Publicações") in `DEFAULT_CV`, the resume, the side panel (add, edit, remove), and the public `GET /api/cv` JSON (after `certifications`). One entry: "HLME-Ouroboros: Deconstructing the Scaling Paradox via Compact Reasoning Engines, TransMLA Spectral KV-Cache Compression, and Holographic Latent Manifold Score Distillation (LMSD)", Advances in Artificial Intelligence and Robotics Research (AIRR), SCIRP, status Accepted (not yet published) / Aceito (ainda não publicado), manuscript ID 2970177. No DOI and no publication date. A Supabase row saved before 1.2.0 (no `publications` key) is still accepted and served with an empty list. Browsers with an older `localStorage` draft get the factory publications on load.
+- Skills: "Azure Databricks" appended to Data & Databases / Dados & Bancos de Dados. New category AI Coding Agents / Agentes de IA para Código (Cursor, Claude Code), backed by agent co-authored commits and agent config files in the EmployeeHub, PontoFlow, and Ticket-Manager repositories.
+- System Analyst (ABZ SERVIÇOS LTDA): one bullet appended at the end of the list about Cursor and Claude Code in the production workflow. The six existing bullets are unchanged.
+- Tests: `lib/cv-v120.test.ts` replaces `lib/cv-v112.test.ts`. It pins the v1.2.0 projection (PT sha256 `01013257cb103547a6312ff1accf5aa9f27f2d5946075d1079e62a340eae28fc`, EN sha256 `08440687b2521304e80a015ddec3425a63d490a464d29f46be37c634e02807e4`) and checks that every v1.1.2 field and bullet in `lib/fixtures/v112_cv.*.json` is still present, unchanged, and in order.
+- No Supabase write from this repository. The matching additive seed is applied separately.
+
 ## 1.1.2 — 2026-10-29
 
 - `DEFAULT_CV` now projects exactly to the approved v1.1.2 public JSON (PT sha256 `8c2faaac55ea3529b9705ec74a24ce3077237b74ad6e5e5e28a6eeeb3ecb4bf0`, EN sha256 `04cd102d2d8a22fef9ea9591afe5043efb0ebe4dd35a95ef30bd0233cb4aae88`). Owner / Director has 8 bullets and Laser Scanner Operator III has 5, after the v1.1.1 sentences were appended. TechFix (Partner / Systems Analyst) and the Industrial Automation Technical Assistant each have 2 bullets. Each language has 49 experience bullets. `GET /api/cv` without Supabase is covered by `lib/cv-v112.test.ts`.

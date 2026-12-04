@@ -50,6 +50,7 @@ describe("GET /api/cv fallback", () => {
       "experience",
       "education",
       "certifications",
+      "publications",
     ]);
   });
 
@@ -117,6 +118,30 @@ describe("GET /api/cv fallback", () => {
     assert.equal(body.headline, "Published headline");
     assert.equal(body.lang, "en");
     assert.equal(JSON.stringify(body).includes("ignored"), false);
+  });
+});
+
+describe("GET /api/cv rows published before 1.2.0", () => {
+  it("accepts a published row without publications and returns an empty list", async () => {
+    const stored: Record<string, unknown> = { ...projectPublicCv(factory, "pt") };
+    delete stored.publications;
+    const response = await handleCvGet(new Request("https://cv.example/api/cv?lang=pt"), {
+      env: storeEnv,
+      fetchImpl: async () => jsonResponse([{ data: stored }]),
+    });
+    assert.equal(response.headers.get("cache-control"), CV_CACHE_CONTROL);
+    const body = await response.json();
+    assert.deepEqual(body.publications, []);
+    assert.equal(body.experience.length, factory.experience.length);
+  });
+
+  it("falls back when publications is present but malformed", async () => {
+    const stored = { ...projectPublicCv(factory, "pt"), publications: [{ title: 1 }] };
+    const response = await handleCvGet(new Request("https://cv.example/api/cv?lang=pt"), {
+      env: storeEnv,
+      fetchImpl: async () => jsonResponse([{ data: stored }]),
+    });
+    assert.equal(response.headers.get("cache-control"), CV_FALLBACK_CACHE_CONTROL);
   });
 });
 

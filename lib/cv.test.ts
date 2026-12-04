@@ -48,6 +48,7 @@ describe("factory CV source", () => {
       })};\n\nlet cv = null`,
     );
     assert.equal(parsed.experience.length, 0);
+    assert.deepEqual(parsed.publications, []);
     assert.equal(json.startsWith("{"), true);
   });
 });
@@ -63,6 +64,7 @@ describe("public projection", () => {
       "experience",
       "education",
       "certifications",
+      "publications",
     ]);
     assert.deepEqual(Object.keys(body.contact), [
       "location",
@@ -76,6 +78,8 @@ describe("public projection", () => {
     assert.equal(body.experience[0]?.title, "Analista de Sistemas");
     assert.equal(body.education[3]?.meta.includes("2013"), true);
     assert.equal(body.certifications.length, 6);
+    assert.equal(body.publications.length, 1);
+    assert.equal(body.publications[0]?.meta.includes("Aceito (ainda não publicado)"), true);
     const serialized = JSON.stringify(body);
     assert.equal(serialized.includes("pragma"), false);
     assert.equal(serialized.includes("summary"), false);
