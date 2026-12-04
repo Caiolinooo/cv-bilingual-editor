@@ -8,6 +8,7 @@ Additive content update for remote AI and Data Engineer roles. No existing title
 - Skills: "Azure Databricks" appended to Data & Databases / Dados & Bancos de Dados. New category AI Coding Agents / Agentes de IA para Código (Cursor, Claude Code), backed by agent co-authored commits and agent config files in the EmployeeHub, PontoFlow, and Ticket-Manager repositories.
 - System Analyst (ABZ SERVIÇOS LTDA): one bullet appended at the end of the list about Cursor and Claude Code in the production workflow. The six existing bullets are unchanged.
 - Tests: `lib/cv-v120.test.ts` replaces `lib/cv-v112.test.ts`. It pins the v1.2.0 projection (PT sha256 `01013257cb103547a6312ff1accf5aa9f27f2d5946075d1079e62a340eae28fc`, EN sha256 `08440687b2521304e80a015ddec3425a63d490a464d29f46be37c634e02807e4`) and checks that every v1.1.2 field and bullet in `lib/fixtures/v112_cv.*.json` is still present, unchanged, and in order.
+- English level in the summary and in the languages line (EN and PT) changed from C1 to C2, at Caio's request on 2026-12-04. Surrounding wording is unchanged (including "Fluent" / "Fluente" and "technical and conversational" / "técnico e conversacional"). This field is not part of the public `GET /api/cv` JSON, so the canonical public hashes stay `01013257…` / `08440687…`.
 - No Supabase write from this repository. The matching additive seed is applied separately.
 
 ## 1.1.2 — 2026-10-29
