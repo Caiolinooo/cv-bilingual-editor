@@ -1,6 +1,6 @@
 # Bilingual CV editor (EN/PT) with Chromium PDF export
 
-Version **1.1.2**.
+Version **1.2.0**.
 
 **PT:** Editor HTML bilingue (EN/PT) com export PDF via Playwright/Chromium (não html2canvas como motor principal). Ver também [`LEIA-ME.md`](LEIA-ME.md).
 
@@ -76,6 +76,9 @@ The body is one language at a time. Keys are always in this order. Omitted on pu
   ],
   "certifications": [
     { "title": "string", "meta": "string" }
+  ],
+  "publications": [
+    { "title": "string", "meta": "string" }
   ]
 }
 ```
@@ -89,6 +92,7 @@ The body is one language at a time. Keys are always in this order. Omitted on pu
 | `experience[]` | `title[lang]`, `meta[lang]`, `bullets[lang]` (empty array when the role has no bullets) |
 | `education[]` | `title[lang]`, `meta[lang]` |
 | `certifications[]` | `title[lang]`, `meta[lang]` |
+| `publications[]` | `title[lang]`, `meta[lang]` (since 1.2.0; a stored row without this key is served with an empty list) |
 
 `contact.email` and `contact.phone` are the public header already printed on the CV. They are not auth secrets.
 

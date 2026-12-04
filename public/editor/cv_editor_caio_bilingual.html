@@ -154,6 +154,10 @@ body {
 }
 .job-details { margin: 0; padding-left: 18px; font-size: 13.5px; }
 .job-details li { margin-bottom: 6px; }
+.pub-title { font-weight: 600; font-size: 15px; }
+.pub-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.pubs-block { display: inline-block; width: 100%; }
+.pubs-block, .pub { break-inside: avoid; page-break-inside: avoid; }
 .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 13.5px; }
 .skill-category strong { display: block; margin-bottom: 4px; }
 .skill-category p { margin: 0; color: var(--muted); }
@@ -315,6 +319,10 @@ tr, .skill-category, .job-header { break-inside: avoid; page-break-inside: avoid
     <div id="cert-editor"></div>
     <button type="button" class="add-btn" onclick="addCertification()">+ Add certification</button>
 
+    <h4>Publications</h4>
+    <div id="pub-editor"></div>
+    <button type="button" class="add-btn" onclick="addPublication()">+ Add publication</button>
+
     <h4>Languages line</h4>
     <div class="field"><label>EN</label><textarea id="f-lang-en" data-path="languages.en"></textarea></div>
     <div class="field"><label>PT</label><textarea id="f-lang-pt" data-path="languages.pt"></textarea></div>
@@ -346,8 +354,8 @@ const DEFAULT_CV = {
   "github": "https://github.com/Caiolinooo",
   "linkedin": "https://linkedin.com/in/caio-goulart",
   "summary": {
-    "en": "Backend engineer with 9+ years of technical experience building and maintaining APIs, services, and developer-facing tools — primarily in TypeScript and Node.js, with deep Python alongside. Shipped and operates a production HR/operations platform (200+ employees) whose Node.js/TypeScript backend exposes 600+ API routes secured by JWT authentication, two-factor authentication, and role-based authorization (PostgreSQL Row-Level Security + ACL) under strict LGPD/PII constraints. Defines cross-product API contracts (HMAC-authenticated sync between systems) and hardens third-party API integrations with retries and fallback on rate-limit/503 responses. Maintains open-source developer tools on GitHub, including MCP tool servers and an SGLang inference-server manager. AI depth: LLM training and evaluation (SFT, DPO/RLHF, LoRA/QLoRA), local serving (vLLM, SGLang, llama.cpp), and RAG. PostgreSQL/Supabase, Docker, GitHub Actions CI/CD, AWS. Fluent English (C1), remote-first experience with international teams. Mechanical engineering background.",
-    "pt": "Engenheiro backend com mais de 9 anos de experiência técnica construindo e mantendo APIs, serviços e ferramentas para desenvolvedores — principalmente em TypeScript e Node.js, com Python profundo em paralelo. Entregou e opera uma plataforma de RH/operações em produção (200+ colaboradores) cujo backend Node.js/TypeScript expõe mais de 600 rotas de API protegidas por autenticação JWT, autenticação em dois fatores e autorização baseada em papéis (Row-Level Security + ACL) sob restrições rigorosas de LGPD/PII. Define contratos de API entre produtos (sync autenticado via HMAC entre sistemas) e robustece integrações com APIs de terceiros com retries e fallback em respostas de rate-limit/503. Mantém ferramentas de desenvolvedor open source no GitHub, incluindo servidores de ferramentas MCP e um gerenciador de servidores de inferência SGLang. Profundidade em IA: treinamento e avaliação de LLMs (SFT, DPO/RLHF, LoRA/QLoRA), serving local (vLLM, SGLang, llama.cpp) e RAG. PostgreSQL/Supabase, Docker, CI/CD com GitHub Actions, AWS. Inglês fluente (C1), experiência remota com times internacionais. Formação em Engenharia Mecânica."
+    "en": "Backend engineer with 9+ years of technical experience building and maintaining APIs, services, and developer-facing tools — primarily in TypeScript and Node.js, with deep Python alongside. Shipped and operates a production HR/operations platform (200+ employees) whose Node.js/TypeScript backend exposes 600+ API routes secured by JWT authentication, two-factor authentication, and role-based authorization (PostgreSQL Row-Level Security + ACL) under strict LGPD/PII constraints. Defines cross-product API contracts (HMAC-authenticated sync between systems) and hardens third-party API integrations with retries and fallback on rate-limit/503 responses. Maintains open-source developer tools on GitHub, including MCP tool servers and an SGLang inference-server manager. AI depth: LLM training and evaluation (SFT, DPO/RLHF, LoRA/QLoRA), local serving (vLLM, SGLang, llama.cpp), and RAG. PostgreSQL/Supabase, Docker, GitHub Actions CI/CD, AWS. Fluent English (C2), remote-first experience with international teams. Mechanical engineering background.",
+    "pt": "Engenheiro backend com mais de 9 anos de experiência técnica construindo e mantendo APIs, serviços e ferramentas para desenvolvedores — principalmente em TypeScript e Node.js, com Python profundo em paralelo. Entregou e opera uma plataforma de RH/operações em produção (200+ colaboradores) cujo backend Node.js/TypeScript expõe mais de 600 rotas de API protegidas por autenticação JWT, autenticação em dois fatores e autorização baseada em papéis (Row-Level Security + ACL) sob restrições rigorosas de LGPD/PII. Define contratos de API entre produtos (sync autenticado via HMAC entre sistemas) e robustece integrações com APIs de terceiros com retries e fallback em respostas de rate-limit/503. Mantém ferramentas de desenvolvedor open source no GitHub, incluindo servidores de ferramentas MCP e um gerenciador de servidores de inferência SGLang. Profundidade em IA: treinamento e avaliação de LLMs (SFT, DPO/RLHF, LoRA/QLoRA), serving local (vLLM, SGLang, llama.cpp) e RAG. PostgreSQL/Supabase, Docker, CI/CD com GitHub Actions, AWS. Inglês fluente (C2), experiência remota com times internacionais. Formação em Engenharia Mecânica."
   },
   "experience": [
     {
@@ -366,7 +374,8 @@ const DEFAULT_CV = {
           "Entregou a suíte de produtos ABZ em torno do portal: PontoFlow (timesheets offshore bilíngues com aprovação de gestor, anotações por campo e bloqueio de prazo na UI e no RLS), Invoice ABZ (motor FastAPI/SQLAlchemy que transforma planilhas de folha e charge-rate em invoices de clientes) e Ticket-Manager (automação de suporte via Microsoft Graph).",
           "Definiu o contrato de API entre produtos (import/export autenticado via HMAC) entre o portal e o produto de timesheet PontoFlow, mantendo identidade de colaboradores e comportamento de períodos consistente nos dois sistemas.",
           "Liderou a migração para nuvem de Windows Servers legados on-premise (2012–2025), atingindo 80% de conclusão com zero downtime em produção.",
-          "Implementou CI/CD de ponta a ponta com GitHub Actions e Docker, administrou virtualização Proxmox e AWS S3 e implantou VPN WireGuard para mais de 50 colaboradores remotos — reduzindo drasticamente tickets de suporte de conectividade."
+          "Implementou CI/CD de ponta a ponta com GitHub Actions e Docker, administrou virtualização Proxmox e AWS S3 e implantou VPN WireGuard para mais de 50 colaboradores remotos — reduzindo drasticamente tickets de suporte de conectividade.",
+          "Usa agentes de IA para código em produção: Cursor (Agent e Cloud Agents) e Claude Code, com regras de projeto versionadas (CLAUDE.md, AGENTS.md) e subagentes especializados (por exemplo arquitetura, QA e revisão de segurança) nos repositórios EmployeeHub, PontoFlow e Ticket-Manager."
         ],
         "en": [
           "Architected and shipped EmployeeHub (portal.groupabz.com), an HR/operations portal used by 200+ employees — personnel records, crew management, e-Social, vacation, reimbursement, and ACL — on Next.js 15, TypeScript, and Supabase (PostgreSQL with Row-Level Security) on Vercel; reduced HR manual workload by ~40% and approval time by ~95%.",
@@ -374,7 +383,8 @@ const DEFAULT_CV = {
           "Delivered the ABZ product suite around the portal: PontoFlow (bilingual offshore timesheets with manager approval, field annotations, and deadline locks enforced in UI and RLS), Invoice ABZ (FastAPI/SQLAlchemy engine turning payroll and charge-rate spreadsheets into client invoices), and Ticket-Manager (support automation via Microsoft Graph).",
           "Defined the cross-product API contract (HMAC-authenticated import/export) between the portal and the PontoFlow timesheet product, keeping collaborator identity and period behavior consistent across both systems.",
           "Led the cloud migration of legacy on-premise Windows Servers (2012–2025), reaching 80% completion with zero production downtime.",
-          "Implemented end-to-end CI/CD with GitHub Actions and Docker, administered Proxmox virtualization and AWS S3, and deployed a WireGuard VPN for 50+ remote employees — sharply reducing connectivity support tickets."
+          "Implemented end-to-end CI/CD with GitHub Actions and Docker, administered Proxmox virtualization and AWS S3, and deployed a WireGuard VPN for 50+ remote employees — sharply reducing connectivity support tickets.",
+          "Uses AI coding agents in production: Cursor (Agent and Cloud Agents) and Claude Code, with versioned project rules (CLAUDE.md, AGENTS.md) and specialized subagents (for example architecture, QA, and security review) in the EmployeeHub, PontoFlow, and Ticket-Manager repositories."
         ]
       }
     },
@@ -812,8 +822,8 @@ const DEFAULT_CV = {
         "pt": "Dados & Bancos de Dados"
       },
       "items": {
-        "en": "PostgreSQL, PostGIS, Supabase (Row-Level Security), SQLite (FTS5), NoSQL, ETL/data pipelines, data lakes, geospatial & point-cloud processing.",
-        "pt": "PostgreSQL, PostGIS, Supabase (Row-Level Security), SQLite (FTS5), NoSQL, pipelines de dados/ETL, data lakes, processamento geoespacial & de nuvens de pontos."
+        "en": "PostgreSQL, PostGIS, Supabase (Row-Level Security), SQLite (FTS5), NoSQL, ETL/data pipelines, data lakes, geospatial & point-cloud processing, Azure Databricks.",
+        "pt": "PostgreSQL, PostGIS, Supabase (Row-Level Security), SQLite (FTS5), NoSQL, pipelines de dados/ETL, data lakes, processamento geoespacial & de nuvens de pontos, Azure Databricks."
       }
     },
     {
@@ -834,6 +844,16 @@ const DEFAULT_CV = {
       "items": {
         "en": "Vitest, CI evaluation pipelines, automated dataset validation, schema compliance checks, code review.",
         "pt": "Vitest, pipelines de avaliação em CI, validação automatizada de datasets, verificação de conformidade de schema, code review."
+      }
+    },
+    {
+      "cat": {
+        "en": "AI Coding Agents",
+        "pt": "Agentes de IA para Código"
+      },
+      "items": {
+        "en": "Cursor (Agent, Cloud Agents), Claude Code (custom subagents, CLAUDE.md / AGENTS.md project rules), used on production codebases (EmployeeHub, PontoFlow, Ticket-Manager).",
+        "pt": "Cursor (Agent, Cloud Agents), Claude Code (subagentes customizados, regras de projeto em CLAUDE.md / AGENTS.md), usados em bases de código de produção (EmployeeHub, PontoFlow, Ticket-Manager)."
       }
     }
   ],
@@ -941,9 +961,21 @@ const DEFAULT_CV = {
       }
     }
   ],
+  "publications": [
+    {
+      "title": {
+        "en": "HLME-Ouroboros: Deconstructing the Scaling Paradox via Compact Reasoning Engines, TransMLA Spectral KV-Cache Compression, and Holographic Latent Manifold Score Distillation (LMSD)",
+        "pt": "HLME-Ouroboros: Deconstructing the Scaling Paradox via Compact Reasoning Engines, TransMLA Spectral KV-Cache Compression, and Holographic Latent Manifold Score Distillation (LMSD)"
+      },
+      "meta": {
+        "en": "Advances in Artificial Intelligence and Robotics Research (AIRR), SCIRP • Accepted (not yet published) • Manuscript ID 2970177",
+        "pt": "Advances in Artificial Intelligence and Robotics Research (AIRR), SCIRP • Aceito (ainda não publicado) • ID do manuscrito 2970177"
+      }
+    }
+  ],
   "languages": {
-    "en": "<strong>Portuguese:</strong> Native | <strong>English:</strong> Fluent (C1 — technical and conversational) | <strong>Spanish / Italian:</strong> Professional working proficiency, advanced technical reading.",
-    "pt": "<strong>Português:</strong> Nativo | <strong>Inglês:</strong> Fluente (C1 — técnico e conversacional) | <strong>Espanhol / Italiano:</strong> Proficiência profissional, leitura técnica avançada."
+    "en": "<strong>Portuguese:</strong> Native | <strong>English:</strong> Fluent (C2 — technical and conversational) | <strong>Spanish / Italian:</strong> Professional working proficiency, advanced technical reading.",
+    "pt": "<strong>Português:</strong> Nativo | <strong>Inglês:</strong> Fluente (C2 — técnico e conversacional) | <strong>Espanhol / Italiano:</strong> Proficiência profissional, leitura técnica avançada."
   }
 };
 
@@ -956,12 +988,12 @@ let suppressPanelSync = false;
 const T = {
   en: {
     exp: "Professional Experience", projects: "Relevant Projects",
-    skills: "Technical Skills", edu: "Education", certs: "Certifications", langs: "Languages",
+    skills: "Technical Skills", edu: "Education", certs: "Certifications", pubs: "Publications", langs: "Languages",
     live: "Live", repo: "Repo"
   },
   pt: {
     exp: "Experiência Profissional", projects: "Projetos Relevantes",
-    skills: "Habilidades Técnicas", edu: "Formação Acadêmica", certs: "Certificações", langs: "Idiomas",
+    skills: "Habilidades Técnicas", edu: "Formação Acadêmica", certs: "Certificações", pubs: "Publicações", langs: "Idiomas",
     live: "Live", repo: "Repo"
   }
 };
@@ -1101,6 +1133,17 @@ function renderSectionEditors(){
       <div class="field"><label>Meta PT</label><input value="${esc(c.meta.pt)}" oninput="cv.certifications[${i}].meta.pt=this.value;scheduleSave();renderResume()"></div>
       <div class="row-actions"><button type="button" class="rm" onclick="removeItem('certifications',${i})">Remove</button></div>
     </div>`).join('');
+
+  const pubs = cv.publications || [];
+  const pub = document.getElementById('pub-editor');
+  pub.innerHTML = pubs.map((p,i)=>`
+    <div class="item-card">
+      <div class="field"><label>Title EN</label><input value="${esc(p.title.en)}" oninput="cv.publications[${i}].title.en=this.value;scheduleSave();renderResume()"></div>
+      <div class="field"><label>Title PT</label><input value="${esc(p.title.pt)}" oninput="cv.publications[${i}].title.pt=this.value;scheduleSave();renderResume()"></div>
+      <div class="field"><label>Meta EN</label><input value="${esc(p.meta.en)}" oninput="cv.publications[${i}].meta.en=this.value;scheduleSave();renderResume()"></div>
+      <div class="field"><label>Meta PT</label><input value="${esc(p.meta.pt)}" oninput="cv.publications[${i}].meta.pt=this.value;scheduleSave();renderResume()"></div>
+      <div class="row-actions"><button type="button" class="rm" onclick="removeItem('publications',${i})">Remove</button></div>
+    </div>`).join('');
 }
 
 function addExperience(){
@@ -1131,6 +1174,11 @@ function addCertification(){
   if (!Array.isArray(cv.certifications)) cv.certifications = [];
   cv.certifications.push({title:{en:'Certification',pt:'Certificação'}, meta:{en:'Issuer • Date',pt:'Emissor • Data'}});
   scheduleSave(); renderAll(); toast('Certification added');
+}
+function addPublication(){
+  if (!Array.isArray(cv.publications)) cv.publications = [];
+  cv.publications.push({title:{en:'Publication title',pt:'Título da publicação'}, meta:{en:'Venue • Status',pt:'Veículo • Status'}});
+  scheduleSave(); renderAll(); toast('Publication added');
 }
 function removeItem(key, i){
   if (!confirm('Remove this item?')) return;
@@ -1206,6 +1254,13 @@ function renderResume(){
       </div>
     </div>`).join('');
 
+  const pubs = (cv.publications||[]).map((p,i)=>`
+    <div class="job pub">
+      <div class="pub-title">${ce(`publications.${i}.title.${L}`, esc(p.title[L]))}</div>
+      <div class="pub-meta">${ce(`publications.${i}.meta.${L}`, esc(p.meta[L]))}<button type="button" class="inline-rm" onclick="removeItem('publications',${i})">X</button></div>
+    </div>`).join('');
+  const pubsSection = pubs ? `<section class="pubs-section"><div class="pubs-block"><h3>${t.pubs}</h3>${pubs}</div></section>` : '';
+
   document.getElementById('resume').innerHTML = `
     <header>
       <h1>${ce('name', esc(cv.name))}</h1>
@@ -1224,6 +1279,7 @@ function renderResume(){
     <section><h3>${t.skills}</h3><div class="skills-grid">${skills}</div></section>
     <section><h3>${t.edu}</h3>${edu}</section>
     <section><h3>${t.certs}</h3>${certs}</section>
+    ${pubsSection}
     <section><h3>${t.langs}</h3><div class="skill-category"><p>${ce(`languages.${L}`, cv.languages[L])}</p></div></section>
   `;
 
@@ -1435,6 +1491,7 @@ async function exportPDF(){
 function init(){
   cv = loadLocal() || deepClone(DEFAULT_CV);
   if (!Array.isArray(cv.certifications)) cv.certifications = deepClone(DEFAULT_CV.certifications || []);
+  if (!Array.isArray(cv.publications)) cv.publications = deepClone(DEFAULT_CV.publications || []);
   // ensure CloudSec + ABZ suite projects exist even on older localStorage (merge-by-key)
   function projectKey(p){
     const repo = (p.repo||'').toLowerCase();
