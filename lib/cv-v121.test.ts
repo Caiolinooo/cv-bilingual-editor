@@ -5,8 +5,8 @@ import { describe, it } from "node:test";
 import { extractDefaultCvJson, handleCvGet, CV_HTML_PATH } from "./cv.ts";
 
 const CANONICAL_SHA256 = {
-  pt: "01013257cb103547a6312ff1accf5aa9f27f2d5946075d1079e62a340eae28fc",
-  en: "08440687b2521304e80a015ddec3425a63d490a464d29f46be37c634e02807e4",
+  pt: "8bdde6f29453cdd651c8ec706b35590a8616dc1551e94befa16c4f70d65afbab",
+  en: "ec8bb1074799053dcfbfd7c5cae4c2332cf78e15dfb06b3546517a9c640e616a",
 } as const;
 
 type Entry = { title: string; meta: string };
@@ -37,7 +37,7 @@ function canonicalSha256(value: unknown): string {
   return createHash("sha256").update(encoded).digest("hex");
 }
 
-function loadFixture(version: "v112" | "v120", lang: "pt" | "en"): PublicCvJson {
+function loadFixture(version: "v112" | "v121", lang: "pt" | "en"): PublicCvJson {
   const raw = readFileSync(new URL(`./fixtures/${version}_cv.${lang}.json`, import.meta.url), "utf8");
   return JSON.parse(raw) as PublicCvJson;
 }
@@ -53,18 +53,18 @@ async function fallback(lang: "pt" | "en"): Promise<PublicCvJson> {
   return JSON.parse(await response.text()) as PublicCvJson;
 }
 
-describe("v1.2.0 fallback matches the canonical CV JSON", () => {
+describe("v1.2.1 fallback matches the canonical CV JSON", () => {
   for (const lang of ["pt", "en"] as const) {
-    it(`returns the ${lang} v1.2.0 fixture when Supabase is not configured`, async () => {
+    it(`returns the ${lang} v1.2.1 fixture when Supabase is not configured`, async () => {
       const actual = await fallback(lang);
-      const expected = loadFixture("v120", lang);
+      const expected = loadFixture("v121", lang);
       assert.deepEqual(actual, expected);
       assert.equal(canonicalSha256(actual), CANONICAL_SHA256[lang]);
     });
   }
 });
 
-describe("v1.2.0 only adds to v1.1.2", () => {
+describe("v1.2.1 only adds to v1.1.2", () => {
   for (const lang of ["pt", "en"] as const) {
     it(`keeps every v1.1.2 ${lang} field and bullet unchanged and in order`, async () => {
       const before = loadFixture("v112", lang);
@@ -88,7 +88,8 @@ describe("v1.2.0 only adds to v1.1.2", () => {
       assert.equal(after.publications?.length, 1);
       const text = JSON.stringify({ e: after.experience[0]?.bullets.at(-1), p: after.publications });
       assert.equal(text.includes("\u2014"), false);
-      assert.equal(text.includes("2970177"), true);
+      assert.equal(text.includes("ORCID 0009-0000-5431-6607"), true);
+      assert.equal(/AIRR|SCIRP|ccepted|ublished|Aceito|publicado/.test(text), false);
     });
   }
 });

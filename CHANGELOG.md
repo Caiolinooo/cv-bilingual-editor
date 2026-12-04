@@ -1,10 +1,19 @@
 # Changelog
 
+## 1.2.1 - 2026-12-04
+
+Patch: corrected status line of the HLME-Ouroboros paper in Publications. The title and the rest of the CV are unchanged.
+
+- EN meta: "Preprint submitted to ScienceOpen Preprints, under editorial review (Dec 2026) • ORCID 0009-0000-5431-6607".
+- PT meta: "Preprint submetido ao ScienceOpen Preprints, em revisão editorial (dez/2026) • ORCID 0009-0000-5431-6607".
+- Tests: `lib/cv-v121.test.ts` (renamed from `lib/cv-v120.test.ts`) pins the v1.2.1 projection (PT sha256 `8bdde6f29453cdd651c8ec706b35590a8616dc1551e94befa16c4f70d65afbab`, EN sha256 `ec8bb1074799053dcfbfd7c5cae4c2332cf78e15dfb06b3546517a9c640e616a`) using `lib/fixtures/v121_cv.*.json`.
+- No Supabase write from this repository. The matching additive seed is applied separately.
+
 ## 1.2.0 - 2026-12-04
 
 Additive content update for remote AI and Data Engineer roles. No existing title, date, description, or bullet was changed or removed.
 
-- New `publications` section (EN "Publications", PT "Publicações") in `DEFAULT_CV`, the resume, the side panel (add, edit, remove), and the public `GET /api/cv` JSON (after `certifications`). One entry: "HLME-Ouroboros: Deconstructing the Scaling Paradox via Compact Reasoning Engines, TransMLA Spectral KV-Cache Compression, and Holographic Latent Manifold Score Distillation (LMSD)", Advances in Artificial Intelligence and Robotics Research (AIRR), SCIRP, status Accepted (not yet published) / Aceito (ainda não publicado), manuscript ID 2970177. No DOI and no publication date. A Supabase row saved before 1.2.0 (no `publications` key) is still accepted and served with an empty list. Browsers with an older `localStorage` draft get the factory publications on load.
+- New `publications` section (EN "Publications", PT "Publicações") in `DEFAULT_CV`, the resume, the side panel (add, edit, remove), and the public `GET /api/cv` JSON (after `certifications`). One entry: "HLME-Ouroboros: Deconstructing the Scaling Paradox via Compact Reasoning Engines, TransMLA Spectral KV-Cache Compression, and Holographic Latent Manifold Score Distillation (LMSD)" (status line superseded in 1.2.1). No DOI and no publication date. A Supabase row saved before 1.2.0 (no `publications` key) is still accepted and served with an empty list. Browsers with an older `localStorage` draft get the factory publications on load.
 - Skills: "Azure Databricks" appended to Data & Databases / Dados & Bancos de Dados. New category AI Coding Agents / Agentes de IA para Código (Cursor, Claude Code), backed by agent co-authored commits and agent config files in the EmployeeHub, PontoFlow, and Ticket-Manager repositories.
 - System Analyst (ABZ SERVIÇOS LTDA): one bullet appended at the end of the list about Cursor and Claude Code in the production workflow. The six existing bullets are unchanged.
 - Tests: `lib/cv-v120.test.ts` replaces `lib/cv-v112.test.ts`. It pins the v1.2.0 projection (PT sha256 `01013257cb103547a6312ff1accf5aa9f27f2d5946075d1079e62a340eae28fc`, EN sha256 `08440687b2521304e80a015ddec3425a63d490a464d29f46be37c634e02807e4`) and checks that every v1.1.2 field and bullet in `lib/fixtures/v112_cv.*.json` is still present, unchanged, and in order.

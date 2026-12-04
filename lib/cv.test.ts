@@ -79,7 +79,7 @@ describe("public projection", () => {
     assert.equal(body.education[3]?.meta.includes("2013"), true);
     assert.equal(body.certifications.length, 6);
     assert.equal(body.publications.length, 1);
-    assert.equal(body.publications[0]?.meta.includes("Aceito (ainda não publicado)"), true);
+    assert.equal(body.publications[0]?.meta.includes("Preprint submetido ao ScienceOpen Preprints"), true);
     const serialized = JSON.stringify(body);
     assert.equal(serialized.includes("pragma"), false);
     assert.equal(serialized.includes("summary"), false);
