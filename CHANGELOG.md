@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.2 - 2026-12-06
+
+Patch: corrected expected graduation date of the B.S. in Mechanical Engineering at Centro Universitário UniFatecie. The title and the rest of the CV are unchanged.
+
+- EN education meta: "Centro Universitário UniFatecie • May 2024 – July 2027 (expected)" (was May 2027).
+- PT education meta: "Centro Universitário UniFatecie • Mai 2024 – Jul 2027 (previsão)" (was Mai 2027). Same abbreviated-month pattern as before; the word "previsão" is unchanged.
+- Tests: `lib/cv-v122.test.ts` (renamed from `lib/cv-v121.test.ts`) pins the v1.2.2 projection using `lib/fixtures/v122_cv.*.json`. The v1.1.2 comparison allows this one education-date change.
+- No Supabase write from this repository. The matching additive seed is applied separately.
+
 ## 1.2.1 - 2026-12-04
 
 Patch: corrected status line of the HLME-Ouroboros paper in Publications. The title and the rest of the CV are unchanged.
