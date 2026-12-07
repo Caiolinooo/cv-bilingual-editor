@@ -1,13 +1,13 @@
 {
   "name": "cv-bilingual-editor",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test --experimental-strip-types lib/session.test.ts lib/credentials.test.ts lib/cv.test.ts lib/cv-store.test.ts lib/cv-v121.test.ts"
+    "test": "node --test --experimental-strip-types lib/session.test.ts lib/credentials.test.ts lib/cv.test.ts lib/cv-store.test.ts lib/cv-v122.test.ts"
   },
   "dependencies": {
     "next": "^15.5.4",

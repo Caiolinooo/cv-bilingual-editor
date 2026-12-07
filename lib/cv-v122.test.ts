@@ -5,8 +5,8 @@ import { describe, it } from "node:test";
 import { extractDefaultCvJson, handleCvGet, CV_HTML_PATH } from "./cv.ts";
 
 const CANONICAL_SHA256 = {
-  pt: "8bdde6f29453cdd651c8ec706b35590a8616dc1551e94befa16c4f70d65afbab",
-  en: "ec8bb1074799053dcfbfd7c5cae4c2332cf78e15dfb06b3546517a9c640e616a",
+  pt: "d1e547fb0a824549b76a098a59a50a323f738d8c3a0ddf2bb14512c1ece3e369",
+  en: "b34c5a2752d87def7cd09bfcfcf1a30b2b48ff7ba545c2fe37cfe783ba9c84cc",
 } as const;
 
 type Entry = { title: string; meta: string };
@@ -37,7 +37,7 @@ function canonicalSha256(value: unknown): string {
   return createHash("sha256").update(encoded).digest("hex");
 }
 
-function loadFixture(version: "v112" | "v121", lang: "pt" | "en"): PublicCvJson {
+function loadFixture(version: "v112" | "v122", lang: "pt" | "en"): PublicCvJson {
   const raw = readFileSync(new URL(`./fixtures/${version}_cv.${lang}.json`, import.meta.url), "utf8");
   return JSON.parse(raw) as PublicCvJson;
 }
@@ -53,26 +53,36 @@ async function fallback(lang: "pt" | "en"): Promise<PublicCvJson> {
   return JSON.parse(await response.text()) as PublicCvJson;
 }
 
-describe("v1.2.1 fallback matches the canonical CV JSON", () => {
+describe("v1.2.2 fallback matches the canonical CV JSON", () => {
   for (const lang of ["pt", "en"] as const) {
-    it(`returns the ${lang} v1.2.1 fixture when Supabase is not configured`, async () => {
+    it(`returns the ${lang} v1.2.2 fixture when Supabase is not configured`, async () => {
       const actual = await fallback(lang);
-      const expected = loadFixture("v121", lang);
+      const expected = loadFixture("v122", lang);
       assert.deepEqual(actual, expected);
       assert.equal(canonicalSha256(actual), CANONICAL_SHA256[lang]);
     });
   }
 });
 
-describe("v1.2.1 only adds to v1.1.2", () => {
+describe("v1.2.2 only adds to v1.1.2", () => {
   for (const lang of ["pt", "en"] as const) {
     it(`keeps every v1.1.2 ${lang} field and bullet unchanged and in order`, async () => {
       const before = loadFixture("v112", lang);
       const after = await fallback(lang);
       for (const key of Object.keys(before)) {
-        if (key === "experience") continue;
+        if (key === "experience" || key === "education") continue;
         assert.deepEqual(after[key], before[key], key);
       }
+      assert.equal(after.education.length, before.education.length);
+      before.education.forEach((item, index) => {
+        const next = after.education[index];
+        assert.ok(next, `education.${index}`);
+        assert.equal(next.title, item.title);
+        const updated = item.meta
+          .replace("May 2024 – May 2027 (expected)", "May 2024 – July 2027 (expected)")
+          .replace("Mai 2024 – Mai 2027 (previsão)", "Mai 2024 – Jul 2027 (previsão)");
+        assert.equal(next.meta, updated);
+      });
       assert.equal(after.experience.length, before.experience.length);
       let added = 0;
       before.experience.forEach((job, index) => {
