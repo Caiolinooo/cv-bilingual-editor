@@ -61,6 +61,10 @@ describe("public projection", () => {
       "name",
       "headline",
       "contact",
+      "about",
+      "languages",
+      "stack",
+      "skillGroups",
       "experience",
       "education",
       "certifications",
@@ -72,6 +76,7 @@ describe("public projection", () => {
       "phone",
       "github",
       "linkedin",
+      "orcid",
     ]);
     assert.equal(body.lang, "pt");
     assert.equal(body.headline, cv.headline.pt);
@@ -79,7 +84,11 @@ describe("public projection", () => {
     assert.equal(body.education[3]?.meta.includes("2013"), true);
     assert.equal(body.certifications.length, 6);
     assert.equal(body.publications.length, 1);
-    assert.equal(body.publications[0]?.meta.includes("Preprint submetido ao ScienceOpen Preprints"), true);
+    assert.equal(body.publications[0]?.meta, "Preprint · ScienceOpen · 22 de dezembro de 2026");
+    assert.equal(body.contact.orcid, "0009-0000-5431-6607");
+    assert.equal(body.publications[0]?.doi, "10.14293/PR2199.005031.v1");
+    assert.ok(body.skillGroups[0]?.items.includes("FAISS"));
+    assert.equal(body.languages.includes("<"), false);
     const serialized = JSON.stringify(body);
     assert.equal(serialized.includes("pragma"), false);
     assert.equal(serialized.includes("summary"), false);

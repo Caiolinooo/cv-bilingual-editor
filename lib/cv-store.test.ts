@@ -47,6 +47,10 @@ describe("GET /api/cv fallback", () => {
       "name",
       "headline",
       "contact",
+      "about",
+      "languages",
+      "stack",
+      "skillGroups",
       "experience",
       "education",
       "certifications",
@@ -75,7 +79,7 @@ describe("GET /api/cv fallback", () => {
     }
   });
 
-  it("uses a 60s public cache on fallback and 3600 plus SWR only for a Supabase row", async () => {
+  it("uses a 60s public cache on fallback and 60s plus SWR only for a Supabase row", async () => {
     const missingEnv = await handleCvGet(new Request("https://cv.example/api/cv?lang=en"), {
       env: {},
       fetchImpl: async () => jsonResponse([]),

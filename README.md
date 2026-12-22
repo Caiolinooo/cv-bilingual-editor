@@ -1,6 +1,6 @@
 # Bilingual CV editor (EN/PT) with Chromium PDF export
 
-Version **1.2.2**.
+Version **1.3.0**.
 
 **PT:** Editor HTML bilingue (EN/PT) com export PDF via Playwright/Chromium (não html2canvas como motor principal). Ver também [`LEIA-ME.md`](LEIA-ME.md).
 
@@ -39,7 +39,7 @@ Copy [`.env.example`](.env.example) to `.env.local` and fill in values locally. 
 
 `GET /api/cv?lang=pt` or `GET /api/cv?lang=en` is public. It does not require the session cookie. The handler reads the published row for that `lang` from Supabase table `public.cv_data` using `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server only. If those variables are missing, the query fails, or no published row exists, the response is the embedded `DEFAULT_CV` in [`public/editor/cv_editor_caio_bilingual.html`](public/editor/cv_editor_caio_bilingual.html) — the same factory object the editor loads when `localStorage` is empty. The JSON shape below does not change between the two sources.
 
-`POST /api/cv` is behind the same session cookie as the editor. It upserts one row per language (`pt` and `en`) with the service role key. There is no browser key. The toolbar **Save** keeps a `localStorage` draft (`caio_cv_editor_v1`) and then calls this route. Typing still autosaves only the draft.
+`POST /api/cv` is behind the same session cookie as the editor. It upserts one row per language (`pt` and `en`) with the service role key. There is no browser key. The toolbar **Publish EN + PT** keeps a `localStorage` draft (`caio_cv_editor_v1`) and then calls this route. Typing still autosaves only the draft.
 
 Set the names in the host environment. Do not commit values. The service role key bypasses RLS; it must not use a `NEXT_PUBLIC_` prefix.
 
@@ -50,11 +50,13 @@ Set the names in the host environment. Do not commit values. The service role ke
 
 The migration [`supabase/migrations/20261029144007_cv_data.sql`](supabase/migrations/20261029144007_cv_data.sql) only creates `public.cv_data` (RLS on, `SELECT` for `anon` and `authenticated` where `published` is true, no write policies). Apply it to the shared project separately. This repository does not run it.
 
-Response `Content-Type` is `application/json; charset=utf-8`. A row loaded from Supabase sends `Cache-Control: s-maxage=3600, stale-while-revalidate` and `Vary: Origin`. A fallback to the embedded `DEFAULT_CV` (missing env, request failure, or no published row) sends `Cache-Control: public, s-maxage=60`. `lang` missing or other than `en` / `pt` returns `400` with `{"error":"lang must be en or pt"}` and `Cache-Control: private, no-store`. A broken factory file returns `500` with `{"error":"CV source is unavailable"}`.
+Response `Content-Type` is `application/json; charset=utf-8`. A row loaded from Supabase sends `Cache-Control: public, s-maxage=60, stale-while-revalidate=60` and `Vary: Origin`. A fallback to the embedded `DEFAULT_CV` (missing env, request failure, or no published row) sends `Cache-Control: public, s-maxage=60`. `lang` missing or other than `en` / `pt` returns `400` with `{"error":"lang must be en or pt"}` and `Cache-Control: private, no-store`. A broken factory file returns `500` with `{"error":"CV source is unavailable"}`.
 
 CORS: `Access-Control-Allow-Origin` is set only when the request `Origin` is exactly `https://landingpage.caiodev.app`. Other origins get the JSON (servers and `curl` can read it) without that header, so a browser on another site cannot read it. `OPTIONS` returns `204` with `Access-Control-Allow-Methods: GET, OPTIONS` for that same origin only.
 
-The body is one language at a time. Keys are always in this order. Omitted on purpose: summary, projects, skills, languages, auth secrets, and anything stored only in the browser.
+Each response contains one language. The editor publishes only the fields below. Its project drafts stay local because the portfolio has a separate project catalog. The language line is plain text on the public API.
+
+Paste a bare ORCID iD or DOI, or its official URL. The editor validates the ORCID check digit and stores both identifiers without URL prefixes. A blank identifier hides its link. The first load upgrades older drafts while preserving custom wording. A publish request from an outdated tab returns 409 to avoid losing new fields.
 
 ```json
 {
@@ -66,8 +68,13 @@ The body is one language at a time. Keys are always in this order. Omitted on pu
     "email": "string",
     "phone": "string",
     "github": "string",
-    "linkedin": "string"
+    "linkedin": "string",
+    "orcid": "string"
   },
+  "about": "string",
+  "languages": "string",
+  "stack": ["string"],
+  "skillGroups": [{ "cat": "string", "items": "string" }],
   "experience": [
     { "title": "string", "meta": "string", "bullets": ["string"] }
   ],
@@ -78,7 +85,7 @@ The body is one language at a time. Keys are always in this order. Omitted on pu
     { "title": "string", "meta": "string" }
   ],
   "publications": [
-    { "title": "string", "meta": "string" }
+    { "title": "string", "meta": "string", "description": "string", "doi": "string" }
   ]
 }
 ```
@@ -89,10 +96,13 @@ The body is one language at a time. Keys are always in this order. Omitted on pu
 | `headline` | `headline[lang]` |
 | `contact.location` | `location[lang]` |
 | `contact.email` / `phone` / `github` / `linkedin` | the same header fields the editor shows |
+| `contact.orcid` | `orcid` |
+| `about`, `languages` | `summary[lang]`, `languages[lang]` without formatting |
+| `stack`, `skillGroups[]` | Technology tags and localized `cat` and `items` from `skills` |
 | `experience[]` | `title[lang]`, `meta[lang]`, `bullets[lang]` (empty array when the role has no bullets) |
 | `education[]` | `title[lang]`, `meta[lang]` |
 | `certifications[]` | `title[lang]`, `meta[lang]` |
-| `publications[]` | `title[lang]`, `meta[lang]` (since 1.2.0; a stored row without this key is served with an empty list) |
+| `publications[]` | `title[lang]`, `meta[lang]`, `description[lang]` and `doi` |
 
 `contact.email` and `contact.phone` are the public header already printed on the CV. They are not auth secrets.
 
@@ -101,7 +111,7 @@ The body is one language at a time. Keys are always in this order. Omitted on pu
 1. `npm install`
 2. Create `.env.local` with `AUTH_USER`, `AUTH_PASS`, and `AUTH_SECRET` (names only here — set your own values).
 3. `npm run dev` and open `http://localhost:3000`. Sign in, then the EN/PT editor loads.
-4. Use **EN** / **PT** in the toolbar. **Edit** enables contenteditable fields; **Preview** shows the print layout. Autosave writes a `localStorage` draft. **Save** publishes both languages with `POST /api/cv`. Use Export/Import JSON for backups.
+4. Use **EN** / **PT** in the toolbar. **Edit** enables contenteditable fields; **Preview** shows the print layout. Autosave writes a `localStorage` draft. **Publish EN + PT** publishes both languages with `POST /api/cv`. Use Export/Import JSON for backups.
 5. After changing `public/editor/cv_editor_caio_bilingual.html` on disk, hard-refresh (**Ctrl+F5**).
 
 PDF export (preferred, **local only** — not run on Vercel):
@@ -129,7 +139,11 @@ The script reads `public/editor/cv_editor_caio_bilingual.html` from disk (file:/
 
 ## Samples
 
-Reference PDFs after the 2026-09-23 keep-together fix live under [`samples/`](samples/). Regenerate them after content or layout edits.
+The current reference PDFs live under [`samples/`](samples/). Regenerate them after content or layout edits.
+
+## Tests
+
+Use Node.js 22.6+ for the TypeScript tests. Run `npm test` and `npm run build`. The tests use simulated storage and never write production data.
 
 ## Deploy (Vercel)
 

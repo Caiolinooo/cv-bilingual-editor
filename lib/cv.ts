@@ -9,7 +9,7 @@ export const CV_HTML_PATH = path.join(
 );
 
 export const LANDING_ORIGIN = "https://landingpage.caiodev.app";
-export const CV_CACHE_CONTROL = "s-maxage=3600, stale-while-revalidate";
+export const CV_CACHE_CONTROL = "public, s-maxage=60, stale-while-revalidate=60";
 export const CV_FALLBACK_CACHE_CONTROL = "public, s-maxage=60";
 
 const DEFAULT_CV_START = "const DEFAULT_CV = ";
@@ -35,6 +35,11 @@ export type FactoryCv = {
   phone: string;
   github: string;
   linkedin: string;
+  orcid: string;
+  summary: Bilingual;
+  languages: Bilingual;
+  stack: string[];
+  skills: Array<{ cat: Bilingual; items: Bilingual }>;
   experience: Array<{
     title: Bilingual;
     meta: Bilingual;
@@ -42,7 +47,7 @@ export type FactoryCv = {
   }>;
   education: Array<{ title: Bilingual; meta: Bilingual }>;
   certifications: Array<{ title: Bilingual; meta: Bilingual }>;
-  publications: Array<{ title: Bilingual; meta: Bilingual }>;
+  publications: Array<{ title: Bilingual; meta: Bilingual; doi: string; description: Bilingual }>;
 };
 
 export type PublicCvEntry = {
@@ -64,11 +69,16 @@ export type PublicCv = {
     phone: string;
     github: string;
     linkedin: string;
+    orcid: string;
   };
+  about: string;
+  languages: string;
+  stack: string[];
+  skillGroups: Array<{ cat: string; items: string }>;
   experience: PublicCvExperience[];
   education: PublicCvEntry[];
   certifications: PublicCvEntry[];
-  publications: PublicCvEntry[];
+  publications: Array<PublicCvEntry & { doi: string; description: string }>;
 };
 
 type CacheEntry = {
@@ -133,6 +143,36 @@ function readEntries(value: unknown, label: string): Array<{ title: Bilingual; m
   });
 }
 
+// Store identifiers, never arbitrary outbound URLs supplied by an import.
+function orcidId(value: unknown): string {
+  if (value === undefined || value === "") return "";
+  if (typeof value !== "string") throw new Error("Invalid ORCID");
+  const id = value.trim().replace(/^https:\/\/orcid\.org\//i, "").toUpperCase();
+  if (!/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(id)) throw new Error("Invalid ORCID");
+  const digits = id.replaceAll("-", "");
+  let sum = 0;
+  for (const c of digits.slice(0, 15)) sum = (sum + Number(c)) * 2;
+  const check = (12 - sum % 11) % 11;
+  if (digits[15] !== (check === 10 ? "X" : String(check))) throw new Error("Invalid ORCID");
+  return id;
+}
+
+function doiId(value: unknown): string {
+  if (value === undefined || value === "") return "";
+  if (typeof value !== "string") throw new Error("Invalid DOI");
+  const id = value.trim().replace(/^https:\/\/doi\.org\//i, "");
+  if (!/^10\.\d{4,9}\/[-._;()/:a-z0-9]+$/i.test(id)) throw new Error("Invalid DOI");
+  return id;
+}
+
+const emptyText = { en: "", pt: "" };
+
+// Match only the former factory headline, so a customized headline survives.
+const previousHeadline = {
+  "pt": "AI Specialist - Desenvolvedor Full-Stack & Engenheiro DevOps | Especialista em Automação Industrial | Estudante de Engenharia Mecânica | Node.js • Python • AWS • TypeScript",
+  "en": "AI Specialist - Full-Stack Developer & DevOps Engineer | Industrial Automation Specialist | Mechanical Engineering Student | Node.js • Python • AWS • TypeScript"
+};
+
 export function parseFactoryCv(html: string): FactoryCv {
   return parseFactoryObject(JSON.parse(extractDefaultCvJson(html)));
 }
@@ -157,6 +197,18 @@ export function parseFactoryObject(raw: unknown): FactoryCv {
     };
   });
 
+  const stack = readStringList(raw.stack ?? []);
+  const groups = raw.skills ?? [];
+  if (!stack || !Array.isArray(groups)) throw new Error("Invalid skills");
+  const skills = groups.map((skill, index) => {
+    if (!isRecord(skill)) throw new Error("Invalid skill");
+    return {
+      cat: readBilingual(skill.cat, `skills.${index}.cat`),
+      items: readBilingual(skill.items, `skills.${index}.items`),
+    };
+  });
+  const publications = raw.publications === undefined ? [] : raw.publications;
+  if (!Array.isArray(publications)) throw new Error("Invalid publications");
   return {
     name: raw.name,
     headline: readBilingual(raw.headline, "headline"),
@@ -165,11 +217,19 @@ export function parseFactoryObject(raw: unknown): FactoryCv {
     phone: raw.phone,
     github: raw.github,
     linkedin: raw.linkedin,
+    orcid: orcidId(raw.orcid),
+    summary: readBilingual(raw.summary ?? emptyText, "summary"),
+    languages: readBilingual(raw.languages ?? emptyText, "languages"),
+    stack,
+    skills,
     experience,
     education: readEntries(raw.education, "education"),
     certifications: readEntries(raw.certifications, "certifications"),
-    publications:
-      raw.publications === undefined ? [] : readEntries(raw.publications, "publications"),
+    publications: readEntries(publications, "publications").map((entry, i) => ({
+      ...entry,
+      doi: doiId(publications[i].doi),
+      description: readBilingual(publications[i].description ?? emptyText, "description"),
+    })),
   };
 }
 
@@ -218,7 +278,15 @@ export function projectPublicCv(cv: FactoryCv, lang: CvLang): PublicCv {
       phone: cv.phone,
       github: cv.github,
       linkedin: cv.linkedin,
+      orcid: cv.orcid,
     },
+    about: pick(cv.summary, lang),
+    languages: pick(cv.languages, lang).replace(/<[^>]*>/g, ""),
+    stack: cv.stack,
+    skillGroups: cv.skills.map((skill) => ({
+      cat: pick(skill.cat, lang),
+      items: pick(skill.items, lang),
+    })),
     experience: cv.experience.map((job) => ({
       title: pick(job.title, lang),
       meta: pick(job.meta, lang),
@@ -233,6 +301,8 @@ export function projectPublicCv(cv: FactoryCv, lang: CvLang): PublicCv {
       meta: pick(item.meta, lang),
     })),
     publications: cv.publications.map((item) => ({
+      doi: item.doi,
+      description: pick(item.description, lang),
       title: pick(item.title, lang),
       meta: pick(item.meta, lang),
     })),
@@ -334,20 +404,60 @@ export function coercePublicCv(value: unknown, lang: CvLang): PublicCv | null {
   const education = readPublicEntries(value.education);
   const certifications = readPublicEntries(value.certifications);
   if (!education || !certifications) return null;
-  const publications =
-    value.publications === undefined ? [] : readPublicEntries(value.publications);
-  if (!publications) return null;
+  const rows = value.publications === undefined ? [] : value.publications;
+  if (!Array.isArray(rows)) return null;
+  const entries = readPublicEntries(rows);
+  if (!entries) return null;
+
+  // Older published rows only contained the experience, contact and education
+  // subset. Fill missing fields without replacing edits or explicit removals.
+  const legacy = contact.orcid === undefined && value.name === loadFactoryCv().name;
+  const defaults = legacy ? projectPublicCv(loadFactoryCv(), lang) : undefined;
+  const about = value.about ?? defaults?.about;
+  const languages = value.languages ?? defaults?.languages;
+  const stack = readStringList(value.stack ?? defaults?.stack);
+  const groups = value.skillGroups ?? defaults?.skillGroups;
+  if (typeof about !== "string" || typeof languages !== "string" ||
+      !stack || !Array.isArray(groups)) return null;
+  const skillGroups: PublicCv["skillGroups"] = [];
+  for (const group of groups) {
+    if (!isRecord(group) || typeof group.cat !== "string" || typeof group.items !== "string") return null;
+    skillGroups.push({ cat: group.cat, items: group.items });
+  }
+  const publications: PublicCv["publications"] = [];
+  let orcid: string;
+  try {
+    orcid = orcidId(contact.orcid ?? defaults?.contact.orcid);
+    for (const [index, entry] of entries.entries()) {
+      const item = rows[index];
+      const updated = defaults?.publications.find((p) => p.title === entry.title);
+      if (updated && !item.doi && /under editorial review|em revisão editorial/i.test(entry.meta)) {
+        publications.push(updated);
+        continue;
+      }
+      const description = item.description === undefined ? "" : item.description;
+      if (typeof description !== "string") return null;
+      publications.push({ ...entry, doi: doiId(item.doi), description });
+    }
+  } catch {
+    return null;
+  }
   return {
     lang,
     name: value.name,
-    headline: value.headline,
+    headline: defaults && value.headline === previousHeadline[lang] ? defaults.headline : value.headline,
     contact: {
       location: contact.location,
       email: contact.email,
       phone: contact.phone,
       github: contact.github,
       linkedin: contact.linkedin,
+      orcid,
     },
+    about,
+    languages,
+    stack,
+    skillGroups,
     experience,
     education,
     certifications,
@@ -367,6 +477,7 @@ export async function readPublishedCv(
   const response = await fetchImpl(endpoint, {
     method: "GET",
     headers: supabaseHeaders(env),
+    signal: AbortSignal.timeout(3500),
   });
   if (!response.ok) return null;
   const rows: unknown = await response.json();
@@ -462,6 +573,11 @@ export async function handleCvPost(request: Request, deps: CvHandlerDeps = {}): 
     return jsonResponse({ error: "Invalid CV" }, 400, headers);
   }
 
+  // A stale tab must not silently overwrite the new public fields.
+  if (isRecord(payload) && Array.isArray(payload.experience) &&
+      [payload.orcid, payload.stack, payload.summary, payload.languages, payload.skills].includes(undefined)) {
+    return jsonResponse({ error: "Reload the editor before publishing" }, 409, headers);
+  }
   let factory: FactoryCv;
   try {
     factory = parseFactoryObject(payload);
