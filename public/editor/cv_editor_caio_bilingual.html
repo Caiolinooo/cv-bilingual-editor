@@ -52,11 +52,11 @@ body {
 #toolbar input[type=file] { display: none; }
 .layout {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 320px minmax(0, 1fr);
   gap: 0;
   min-height: calc(100vh - 48px);
 }
-.layout.preview-only { grid-template-columns: 1fr; }
+.layout.preview-only { grid-template-columns: minmax(0, 1fr); }
 .layout.preview-only #side-panel { display: none; }
 #side-panel {
   background: var(--panel);
@@ -79,6 +79,8 @@ body {
   border-radius: 6px; font: inherit; font-size: 13px; background: #fff;
 }
 .field textarea { min-height: 72px; resize: vertical; }
+.field [aria-invalid="true"] { border-color: var(--danger); }
+.field .field-error { color: var(--danger); font-size: 12px; }
 .item-card {
   background: #fff; border: 1px solid var(--border); border-radius: 8px;
   padding: 10px; margin-bottom: 10px;
@@ -99,7 +101,8 @@ body {
   display: flex; justify-content: center;
 }
 #resume {
-  width: 100%; max-width: 850px;
+  width: 100%; max-width: 850px; min-width: 0;
+  overflow-wrap: anywhere;
   background: var(--bg); color: var(--text);
   padding: 36px 32px;
   border: 1px solid var(--border);
@@ -128,7 +131,7 @@ body {
 }
 .job-header {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) fit-content(46%);
   column-gap: 12px;
   align-items: baseline;
   width: 100%;
@@ -149,23 +152,23 @@ body {
   color: var(--muted);
   text-align: right;
   white-space: normal;
-  max-width: 46%;
+  max-width: 100%;
   justify-self: end;
 }
 .job-details { margin: 0; padding-left: 18px; font-size: 13.5px; }
 .job-details li { margin-bottom: 6px; }
-.pub-title { font-weight: 600; font-size: 15px; }
-.pub-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
-.pubs-block { display: inline-block; width: 100%; }
-.pubs-block, .pub { break-inside: avoid; page-break-inside: avoid; }
+.pub { padding-left: 14px; border-left: 3px solid var(--accent); }
+.pub-title { font-weight: 600; font-size: 15px; line-height: 1.4; }
+.pub-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.pub-description { font-size: 13.5px; margin: 6px 0 0; }
 .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 13.5px; }
-.skill-category strong { display: block; margin-bottom: 4px; }
+.skill-category > strong { display: block; margin-bottom: 4px; }
 .skill-category p { margin: 0; color: var(--muted); }
-body.edit-mode #resume [contenteditable="true"] {
+body.edit-mode #resume [contenteditable] {
   outline: 1px dashed var(--edit-outline);
   border-radius: 3px; min-height: 1em;
 }
-body.edit-mode #resume [contenteditable="true"]:focus {
+body.edit-mode #resume [contenteditable]:focus {
   outline: 2px solid var(--accent); background: #f0f7ff;
 }
 .inline-rm {
@@ -180,9 +183,17 @@ body.edit-mode .inline-rm { display: inline-block; }
   pointer-events: none; transition: opacity .25s; z-index: 200;
 }
 .toast.show { opacity: 1; }
-@media (max-width: 960px) {
-  .layout { grid-template-columns: 1fr; }
-  #side-panel { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--border); }
+@media screen and (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  #side-panel { position: static; max-height: 46vh; max-height: 46dvh; border-right: none; border-bottom: 1px solid var(--border); }
+  #resume-wrap { padding: 10px; }
+  #resume { padding: 18px; }
+  #resume h1 { font-size: 25px; line-height: 1.2; }
+  #resume .contact { gap: 4px 12px; }
+  .field input, .field textarea { font-size: 16px; }
+  #toolbar { padding: 8px; gap: 5px; }
+  #toolbar .sep, #toolbar .brand { display: none; }
+  #toolbar .status { width: 100%; }
   .skills-grid { grid-template-columns: 1fr; }
   body:not(.pdf-exporting) .job-header {
     display: block;
@@ -204,12 +215,12 @@ body.pdf-exporting #resume-wrap { padding: 0 !important; margin: 0 !important; }
 body.pdf-exporting { background: #fff !important; }
 body.pdf-exporting #resume {
   box-shadow: none !important; border: none !important; border-radius: 0 !important;
-  max-width: 700px !important; width: 700px !important;
-  margin: 0 auto !important; padding: 24px 28px !important;
+  max-width: 100% !important; width: 100% !important;
+  margin: 0 auto !important; padding: 0 !important;
 }
 body.pdf-exporting .job-header {
   display: grid !important;
-  grid-template-columns: 1fr auto !important;
+  grid-template-columns: minmax(0, 1fr) fit-content(46%) !important;
   column-gap: 12px !important;
   align-items: baseline !important;
   width: 100% !important;
@@ -221,7 +232,7 @@ body.pdf-exporting .job-title {
 }
 body.pdf-exporting .job-meta {
   text-align: right !important; white-space: normal !important;
-  float: none !important; max-width: 46% !important;
+  float: none !important; max-width: 100% !important;
 }
 body.pdf-exporting .job {
   break-inside: avoid !important;
@@ -246,11 +257,22 @@ tr, .skill-category, .job-header { break-inside: avoid; page-break-inside: avoid
   #toolbar, #side-panel, .toast, .inline-rm { display: none !important; }
   .layout { display: block; }
   body { background: #fff; }
-  #resume-wrap { padding: 0; }
+  #resume-wrap { display: block; padding: 0; }
   #resume {
     box-shadow: none; border: none; border-radius: 0;
-    max-width: 100%; padding: 0; margin: 0;
+    max-width: 100%; padding: 0; margin: 0; line-height: 1.38;
   }
+  #resume [contenteditable] { outline: none !important; background: none !important; }
+  #resume header, #resume .summary, .job { margin-bottom: 12px; }
+  #resume h3 { margin: 16px 0 9px; padding-bottom: 4px; }
+  #resume .contact { gap: 3px 10px; }
+  #resume .summary, .job-details, .pub-description, .skills-grid { font-size: 13px; }
+  .job-details li { margin-bottom: 4px; }
+  .job-header { margin-bottom: 3px; }
+  .skills-grid { gap: 10px; }
+  .skill-category p { font-size: 13px; }
+  #resume a { color: #075c9b !important; }
+  #resume .job-header { grid-template-columns: minmax(0, 1fr) fit-content(55%) !important; }
   .job, tr, .skill-category { break-inside: avoid; page-break-inside: avoid; }
   #resume h3, .job-header {
     break-inside: avoid; page-break-inside: avoid;
@@ -273,31 +295,47 @@ tr, .skill-category, .job-header { break-inside: avoid; page-break-inside: avoid
   <button type="button" id="btn-en" class="active" onclick="setLang('en')">EN</button>
   <button type="button" id="btn-pt" onclick="setLang('pt')">PT</button>
   <div class="sep"></div>
-  <button type="button" class="ok" onclick="publishCv()">💾 Save</button>
+  <button type="button" class="ok" id="btn-publish" onclick="publishCv()" title="Publish both languages to the public CV">Publish EN + PT</button>
   <button type="button" onclick="exportJSON()">⬇ Export JSON</button>
   <button type="button" onclick="exportHTML()">⬇ Export HTML</button>
   <label class="file-btn">⬆ Import JSON<input type="file" id="import-file" accept="application/json,.json" onchange="importJSON(event)"></label>
   <button type="button" class="danger" onclick="resetCV()">↺ Reset</button>
-  <span class="status" id="status">Ready</span>
+  <span class="status" id="status" role="status">Ready</span>
 </div>
 
 <div class="layout" id="layout">
   <aside id="side-panel">
     <h4>Header</h4>
-    <p class="hint">Edits sync to the live resume. Content is also editable inline on the page.</p>
-    <div class="field"><label>Name</label><input id="f-name" data-path="name"></div>
-    <div class="field"><label>Headline (EN)</label><input id="f-headline-en" data-path="headline.en"></div>
-    <div class="field"><label>Headline (PT)</label><input id="f-headline-pt" data-path="headline.pt"></div>
-    <div class="field"><label>Location (EN)</label><input id="f-loc-en" data-path="location.en"></div>
-    <div class="field"><label>Location (PT)</label><input id="f-loc-pt" data-path="location.pt"></div>
-    <div class="field"><label>Email</label><input id="f-email" data-path="email"></div>
-    <div class="field"><label>Phone</label><input id="f-phone" data-path="phone"></div>
-    <div class="field"><label>GitHub URL</label><input id="f-github" data-path="github"></div>
-    <div class="field"><label>LinkedIn URL</label><input id="f-linkedin" data-path="linkedin"></div>
+    <p class="hint">Edits are saved on this device. Publish EN + PT updates the public CV in both languages.</p>
+    <div class="field"><label for="f-name">Name</label><input id="f-name" data-path="name"></div>
+    <div class="field"><label for="f-headline-en">Headline (EN)</label><input id="f-headline-en" data-path="headline.en"></div>
+    <div class="field"><label for="f-headline-pt">Headline (PT)</label><input id="f-headline-pt" data-path="headline.pt"></div>
+    <div class="field"><label for="f-loc-en">Location (EN)</label><input id="f-loc-en" data-path="location.en"></div>
+    <div class="field"><label for="f-loc-pt">Location (PT)</label><input id="f-loc-pt" data-path="location.pt"></div>
+    <div class="field"><label for="f-email">Email</label><input id="f-email" data-path="email"></div>
+    <div class="field"><label for="f-phone">Phone</label><input id="f-phone" data-path="phone"></div>
+    <div class="field"><label for="f-github">GitHub URL</label><input id="f-github" data-path="github"></div>
+    <div class="field"><label for="f-linkedin">LinkedIn URL</label><input id="f-linkedin" data-path="linkedin"></div>
+    <div class="field">
+      <label for="f-orcid">ORCID iD</label>
+      <input id="f-orcid" data-path="orcid" placeholder="0000-0000-0000-000X" spellcheck="false" aria-describedby="orcid-error">
+      <div class="field-error" id="orcid-error"></div>
+    </div>
 
     <h4>Summary</h4>
-    <div class="field"><label>EN</label><textarea id="f-sum-en" data-path="summary.en"></textarea></div>
-    <div class="field"><label>PT</label><textarea id="f-sum-pt" data-path="summary.pt"></textarea></div>
+    <div class="field"><label for="f-sum-en">EN</label><textarea id="f-sum-en" data-path="summary.en"></textarea></div>
+    <div class="field"><label for="f-sum-pt">PT</label><textarea id="f-sum-pt" data-path="summary.pt"></textarea></div>
+
+    <h4>Research &amp; publications</h4>
+    <div id="pub-editor"></div>
+    <button type="button" class="add-btn" onclick="addPublication()">+ Add publication</button>
+
+    <h4>Landing page</h4>
+    <div class="field">
+      <label for="f-stack">Technology tags (comma-separated)</label>
+      <textarea id="f-stack" data-path="stack" rows="4" spellcheck="false"></textarea>
+    </div>
+    <p class="hint">These tags appear on the website and in its downloadable PDF for both languages.</p>
 
     <h4>Experience</h4>
     <div id="exp-editor"></div>
@@ -319,13 +357,9 @@ tr, .skill-category, .job-header { break-inside: avoid; page-break-inside: avoid
     <div id="cert-editor"></div>
     <button type="button" class="add-btn" onclick="addCertification()">+ Add certification</button>
 
-    <h4>Publications</h4>
-    <div id="pub-editor"></div>
-    <button type="button" class="add-btn" onclick="addPublication()">+ Add publication</button>
-
     <h4>Languages line</h4>
-    <div class="field"><label>EN</label><textarea id="f-lang-en" data-path="languages.en"></textarea></div>
-    <div class="field"><label>PT</label><textarea id="f-lang-pt" data-path="languages.pt"></textarea></div>
+    <div class="field"><label for="f-lang-en">EN</label><textarea id="f-lang-en" data-path="languages.en"></textarea></div>
+    <div class="field"><label for="f-lang-pt">PT</label><textarea id="f-lang-pt" data-path="languages.pt"></textarea></div>
   </aside>
 
   <div id="resume-wrap">
@@ -335,15 +369,13 @@ tr, .skill-category, .job-header { break-inside: avoid; page-break-inside: avoid
 
 <div class="toast" id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
 <script>
 const STORAGE_KEY = 'caio_cv_editor_v1';
 const DEFAULT_CV = {
   "name": "Caio Valerio Goulart Correia",
   "headline": {
-    "en": "AI Specialist - Full-Stack Developer & DevOps Engineer | Industrial Automation Specialist | Mechanical Engineering Student | Node.js • Python • AWS • TypeScript",
-    "pt": "AI Specialist - Desenvolvedor Full-Stack & Engenheiro DevOps | Especialista em Automação Industrial | Estudante de Engenharia Mecânica | Node.js • Python • AWS • TypeScript"
+    "en": "AI Specialist & Full-Stack Developer | LLM Research · Python · TypeScript · DevOps",
+    "pt": "Especialista em IA e desenvolvedor full-stack | Pesquisa em LLMs · Python · TypeScript · DevOps"
   },
   "location": {
     "en": "Rio das Ostras, RJ — Brazil (Remote)",
@@ -354,8 +386,8 @@ const DEFAULT_CV = {
   "github": "https://github.com/Caiolinooo",
   "linkedin": "https://linkedin.com/in/caio-goulart",
   "summary": {
-    "en": "Backend engineer with 9+ years of technical experience building and maintaining APIs, services, and developer-facing tools — primarily in TypeScript and Node.js, with deep Python alongside. Shipped and operates a production HR/operations platform (200+ employees) whose Node.js/TypeScript backend exposes 600+ API routes secured by JWT authentication, two-factor authentication, and role-based authorization (PostgreSQL Row-Level Security + ACL) under strict LGPD/PII constraints. Defines cross-product API contracts (HMAC-authenticated sync between systems) and hardens third-party API integrations with retries and fallback on rate-limit/503 responses. Maintains open-source developer tools on GitHub, including MCP tool servers and an SGLang inference-server manager. AI depth: LLM training and evaluation (SFT, DPO/RLHF, LoRA/QLoRA), local serving (vLLM, SGLang, llama.cpp), and RAG. PostgreSQL/Supabase, Docker, GitHub Actions CI/CD, AWS. Fluent English (C2), remote-first experience with international teams. Mechanical engineering background.",
-    "pt": "Engenheiro backend com mais de 9 anos de experiência técnica construindo e mantendo APIs, serviços e ferramentas para desenvolvedores — principalmente em TypeScript e Node.js, com Python profundo em paralelo. Entregou e opera uma plataforma de RH/operações em produção (200+ colaboradores) cujo backend Node.js/TypeScript expõe mais de 600 rotas de API protegidas por autenticação JWT, autenticação em dois fatores e autorização baseada em papéis (Row-Level Security + ACL) sob restrições rigorosas de LGPD/PII. Define contratos de API entre produtos (sync autenticado via HMAC entre sistemas) e robustece integrações com APIs de terceiros com retries e fallback em respostas de rate-limit/503. Mantém ferramentas de desenvolvedor open source no GitHub, incluindo servidores de ferramentas MCP e um gerenciador de servidores de inferência SGLang. Profundidade em IA: treinamento e avaliação de LLMs (SFT, DPO/RLHF, LoRA/QLoRA), serving local (vLLM, SGLang, llama.cpp) e RAG. PostgreSQL/Supabase, Docker, CI/CD com GitHub Actions, AWS. Inglês fluente (C2), experiência remota com times internacionais. Formação em Engenharia Mecânica."
+    "en": "I build software for business operations and study how language models use memory. At ABZ, I built and maintain an HR platform for over 200 employees using TypeScript, Node.js and PostgreSQL. In my independent research, I used PyTorch to compare 91 KV cache configurations on SmolLM2-135M and benchmarked FAISS search over two million synthetic vectors.",
+    "pt": "Desenvolvo sistemas para empresas e pesquiso como os modelos de linguagem usam memória. Na ABZ, criei e mantenho uma plataforma de RH para mais de 200 colaboradores com TypeScript, Node.js e PostgreSQL. Em pesquisa independente, comparei 91 configurações de cache KV no SmolLM2-135M com PyTorch e medi a latência de busca do FAISS em dois milhões de vetores sintéticos."
   },
   "experience": [
     {
@@ -700,7 +732,7 @@ const DEFAULT_CV = {
         "pt": "ABZ Serviços · Portal interno de RH / Operações · Live"
       },
       "live": "https://portal.groupabz.com",
-      "repo": "https://github.com/Caiolinooo/EmployeeHub",
+      "repo": "",
       "bullets": {
         "en": [
           "Built the ABZ Group corporate portal (EmployeeHub / Painel ABZ) covering personnel records (DP), crew management, Man Schedule, e-Social, vacation, reimbursement, and ACL — the operational source of truth for people and offshore schedules.",
@@ -786,6 +818,16 @@ const DEFAULT_CV = {
     }
   ],
   "skills": [
+    {
+      "cat": {
+        "en": "LLM research",
+        "pt": "Pesquisa em LLMs"
+      },
+      "items": {
+        "en": "KV cache compression, PCA, low-rank approximation, quantization, inference memory modeling, perplexity evaluation on WikiText-2 and vector search benchmarks with FAISS (IVF-PQ).",
+        "pt": "Compressão de cache KV, PCA, aproximação de baixo posto, quantização, estimativa de memória na inferência, avaliação de perplexidade no WikiText-2 e testes de busca vetorial com FAISS (IVF-PQ)."
+      }
+    },
     {
       "cat": {
         "en": "AI & LLM Engineering",
@@ -968,32 +1010,61 @@ const DEFAULT_CV = {
         "pt": "HLME-Ouroboros: Deconstructing the Scaling Paradox via Compact Reasoning Engines, TransMLA Spectral KV-Cache Compression, and Holographic Latent Manifold Score Distillation (LMSD)"
       },
       "meta": {
-        "en": "Preprint submitted to ScienceOpen Preprints, under editorial review (Dec 2026) • ORCID 0009-0000-5431-6607",
-        "pt": "Preprint submetido ao ScienceOpen Preprints, em revisão editorial (dez/2026) • ORCID 0009-0000-5431-6607"
+        "en": "Preprint · ScienceOpen · December 22, 2026",
+        "pt": "Preprint · ScienceOpen · 22 de dezembro de 2026"
+      },
+      "doi": "10.14293/PR2199.005031.v1",
+      "description": {
+        "en": "How much memory would a model with 8 billion parameters need for a million tokens? My analysis estimates 14.77 GiB with a 4-bit KV cache. Keeping the positional components at 16 bits raises the estimate to 17.64 GiB, beyond the 16 GiB device limit.",
+        "pt": "Quanta memória um modelo de 8 bilhões de parâmetros precisaria para processar um milhão de tokens? Estimei 14,77 GiB com cache KV de 4 bits. Manter os componentes de posição em 16 bits eleva a estimativa para 17,64 GiB, acima do limite de 16 GiB do dispositivo."
       }
     }
   ],
   "languages": {
     "en": "<strong>Portuguese:</strong> Native | <strong>English:</strong> Fluent (C2 — technical and conversational) | <strong>Spanish / Italian:</strong> Professional working proficiency, advanced technical reading.",
     "pt": "<strong>Português:</strong> Nativo | <strong>Inglês:</strong> Fluente (C2 — técnico e conversacional) | <strong>Espanhol / Italiano:</strong> Proficiência profissional, leitura técnica avançada."
-  }
+  },
+  "orcid": "0009-0000-5431-6607",
+  "stack": [
+    "Python",
+    "PyTorch",
+    "Hugging Face Transformers",
+    "FAISS",
+    "NumPy",
+    "LLMs",
+    "RAG",
+    "SGLang",
+    "vLLM",
+    "MCP",
+    "TypeScript",
+    "Node.js",
+    "Next.js",
+    "FastAPI",
+    "PostgreSQL",
+    "Supabase",
+    "PostGIS",
+    "Docker",
+    "Kubernetes",
+    "AWS",
+    "GitHub Actions",
+    "Linux"
+  ]
 };
 
 let cv = null;
 let lang = 'en';
 let mode = 'edit';
 let saveTimer = null;
-let suppressPanelSync = false;
 
 const T = {
   en: {
     exp: "Professional Experience", projects: "Relevant Projects",
-    skills: "Technical Skills", edu: "Education", certs: "Certifications", pubs: "Publications", langs: "Languages",
+    skills: "Technical Skills", edu: "Education", certs: "Certifications", pubs: "Research &amp; publications", langs: "Languages",
     live: "Live", repo: "Repo"
   },
   pt: {
     exp: "Experiência Profissional", projects: "Projetos Relevantes",
-    skills: "Habilidades Técnicas", edu: "Formação Acadêmica", certs: "Certificações", pubs: "Publicações", langs: "Idiomas",
+    skills: "Habilidades Técnicas", edu: "Formação Acadêmica", certs: "Certificações", pubs: "Pesquisa e publicações", langs: "Idiomas",
     live: "Live", repo: "Repo"
   }
 };
@@ -1012,6 +1083,42 @@ function githubLabel(url){
   try { return url.replace(/^https?:\/\//,'').replace(/\/$/,''); } catch(e){ return url; }
 }
 
+function webLink(url, label) {
+  try {
+    const parsed = new URL(url);
+    if (['https:', 'http:'].includes(parsed.protocol) && !parsed.username && !parsed.password) {
+      return '<a href="' + esc(parsed.href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>';
+    }
+  } catch {}
+  return esc(label);
+}
+function normalizeId(kind, value) {
+  const raw = value.trim();
+  return kind === 'orcid'
+    ? raw.replace(/^https?:\/\/(?:www\.)?orcid\.org\//i, '').replace(/\/$/, '').toUpperCase()
+    : raw.replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, '');
+}
+function validId(kind, value) {
+  if (!value) return true;
+  if (kind === 'doi') return /^10\.\d{4,9}\/[-._;()/:a-z0-9]+$/i.test(value);
+  if (!/^(?:\d{4}-){3}\d{3}[\dX]$/.test(value)) return false;
+  const digits = value.replace(/-/g, '');
+  let total = 0;
+  for (const digit of digits.slice(0, 15)) total = (total + Number(digit)) * 2;
+  return digits[15] === '0123456789X'[(12 - total % 11) % 11];
+}
+function checkIdentifier(input, kind, value) {
+  const valid = validId(kind, value);
+  input.setAttribute('aria-invalid', String(!valid));
+  const message = kind === 'orcid' ? 'Check the ORCID iD and its last digit.' : 'Enter a DOI such as 10.1234/example.';
+  document.getElementById(input.getAttribute('aria-describedby')).textContent = valid ? '' : message;
+  return valid;
+}
+function formatLanguages(value) {
+  // The legacy languages line permits only bare <strong> tags.
+  return esc(value).replace(/&lt;(\/?)strong&gt;/gi, '<$1strong>');
+}
+
 function setMode(m){
   mode = m;
   document.body.classList.toggle('edit-mode', m === 'edit');
@@ -1023,6 +1130,8 @@ function setMode(m){
 }
 function setLang(l){
   lang = l;
+  document.getElementById('resume').lang = l === 'pt' ? 'pt-BR' : 'en';
+  document.documentElement.lang = l === 'pt' ? 'pt-BR' : 'en';
   document.getElementById('btn-en').classList.toggle('active', l === 'en');
   document.getElementById('btn-pt').classList.toggle('active', l === 'pt');
   renderAll();
@@ -1042,26 +1151,33 @@ function setByPath(obj, path, value){
   cur[parts[parts.length-1]] = value;
 }
 
-function bindPanelInputs(){
-  document.querySelectorAll('[data-path]').forEach(el=>{
+function bindPanelInputs() {
+  document.querySelectorAll('#side-panel [data-path]').forEach(el => {
+    const path = el.dataset.path;
+    const kind = path === 'orcid' ? 'orcid' : path.endsWith('.doi') ? 'doi' : '';
     el.oninput = () => {
-      setByPath(cv, el.dataset.path, el.value);
+      let value = el.value;
+      if (path === 'stack') value = [...new Set(value.split(',').map(tag => tag.trim()).filter(Boolean))];
+      if (path.includes('.bullets.')) value = textToBullets(value);
+      if (kind) {
+        value = normalizeId(kind, value);
+        checkIdentifier(el, kind, value);
+      }
+      setByPath(cv, path, value);
       scheduleSave();
       renderResume();
     };
+    if (kind) el.onblur = () => { el.value = getByPath(cv, path); };
   });
 }
 
-function fillPanelScalars(){
-  suppressPanelSync = true;
-  document.querySelectorAll('[data-path]').forEach(el=>{
-    const v = getByPath(cv, el.dataset.path);
-    el.value = v == null ? '' : String(v).replace(/<\/?strong>/g,'');
-  });
-  // keep HTML for languages fields
-  document.getElementById('f-lang-en').value = cv.languages.en;
-  document.getElementById('f-lang-pt').value = cv.languages.pt;
-  suppressPanelSync = false;
+function fillPanelInput(el) {
+  const path = el.dataset.path;
+  const value = getByPath(cv, path);
+  if (path === 'stack') el.value = value.join(', ');
+  else if (path.includes('.bullets.')) el.value = bulletsToText(value);
+  else el.value = value ?? '';
+  if (path === 'orcid' || path.endsWith('.doi')) checkIdentifier(el, path === 'orcid' ? 'orcid' : 'doi', value);
 }
 
 function bulletsToText(arr){ return (arr||[]).join('\n'); }
@@ -1072,12 +1188,12 @@ function renderSectionEditors(){
   const exp = document.getElementById('exp-editor');
   exp.innerHTML = cv.experience.map((job,i)=>`
     <div class="item-card">
-      <div class="field"><label>#${i+1} Title EN</label><input value="${esc(job.title.en)}" oninput="cv.experience[${i}].title.en=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Title PT</label><input value="${esc(job.title.pt)}" oninput="cv.experience[${i}].title.pt=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Meta EN</label><input value="${esc(job.meta.en)}" oninput="cv.experience[${i}].meta.en=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Meta PT</label><input value="${esc(job.meta.pt)}" oninput="cv.experience[${i}].meta.pt=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Bullets EN (one per line)</label><textarea oninput="cv.experience[${i}].bullets.en=textToBullets(this.value);scheduleSave();renderResume()">${esc(bulletsToText(job.bullets.en))}</textarea></div>
-      <div class="field"><label>Bullets PT (one per line)</label><textarea oninput="cv.experience[${i}].bullets.pt=textToBullets(this.value);scheduleSave();renderResume()">${esc(bulletsToText(job.bullets.pt))}</textarea></div>
+      <div class="field"><label for="field-experience-${i}-title-en">#${i+1} Title EN</label><input id="field-experience-${i}-title-en" data-path="experience.${i}.title.en"></div>
+      <div class="field"><label for="field-experience-${i}-title-pt">Title PT</label><input id="field-experience-${i}-title-pt" data-path="experience.${i}.title.pt"></div>
+      <div class="field"><label for="field-experience-${i}-meta-en">Meta EN</label><input id="field-experience-${i}-meta-en" data-path="experience.${i}.meta.en"></div>
+      <div class="field"><label for="field-experience-${i}-meta-pt">Meta PT</label><input id="field-experience-${i}-meta-pt" data-path="experience.${i}.meta.pt"></div>
+      <div class="field"><label for="field-experience-${i}-bullets-en">Bullets EN (one per line)</label><textarea id="field-experience-${i}-bullets-en" data-path="experience.${i}.bullets.en"></textarea></div>
+      <div class="field"><label for="field-experience-${i}-bullets-pt">Bullets PT (one per line)</label><textarea id="field-experience-${i}-bullets-pt" data-path="experience.${i}.bullets.pt"></textarea></div>
       <div class="row-actions">
         <button type="button" onclick="moveItem('experience',${i},-1)" title="Move up">&#9650;</button>
         <button type="button" onclick="moveItem('experience',${i},1)" title="Move down">&#9660;</button>
@@ -1088,14 +1204,14 @@ function renderSectionEditors(){
   const proj = document.getElementById('proj-editor');
   proj.innerHTML = cv.projects.map((p,i)=>`
     <div class="item-card">
-      <div class="field"><label>#${i+1} Title EN</label><input value="${esc(p.title.en)}" oninput="cv.projects[${i}].title.en=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Title PT</label><input value="${esc(p.title.pt)}" oninput="cv.projects[${i}].title.pt=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Meta EN</label><input value="${esc(p.meta.en)}" oninput="cv.projects[${i}].meta.en=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Meta PT</label><input value="${esc(p.meta.pt)}" oninput="cv.projects[${i}].meta.pt=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Live URL</label><input value="${esc(p.live||'')}" oninput="cv.projects[${i}].live=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Repo URL</label><input value="${esc(p.repo||'')}" oninput="cv.projects[${i}].repo=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Bullets EN</label><textarea oninput="cv.projects[${i}].bullets.en=textToBullets(this.value);scheduleSave();renderResume()">${esc(bulletsToText(p.bullets.en))}</textarea></div>
-      <div class="field"><label>Bullets PT</label><textarea oninput="cv.projects[${i}].bullets.pt=textToBullets(this.value);scheduleSave();renderResume()">${esc(bulletsToText(p.bullets.pt))}</textarea></div>
+      <div class="field"><label for="field-projects-${i}-title-en">#${i+1} Title EN</label><input id="field-projects-${i}-title-en" data-path="projects.${i}.title.en"></div>
+      <div class="field"><label for="field-projects-${i}-title-pt">Title PT</label><input id="field-projects-${i}-title-pt" data-path="projects.${i}.title.pt"></div>
+      <div class="field"><label for="field-projects-${i}-meta-en">Meta EN</label><input id="field-projects-${i}-meta-en" data-path="projects.${i}.meta.en"></div>
+      <div class="field"><label for="field-projects-${i}-meta-pt">Meta PT</label><input id="field-projects-${i}-meta-pt" data-path="projects.${i}.meta.pt"></div>
+      <div class="field"><label for="field-projects-${i}-live">Live URL</label><input id="field-projects-${i}-live" data-path="projects.${i}.live"></div>
+      <div class="field"><label for="field-projects-${i}-repo">Repo URL</label><input id="field-projects-${i}-repo" data-path="projects.${i}.repo"></div>
+      <div class="field"><label for="field-projects-${i}-bullets-en">Bullets EN</label><textarea id="field-projects-${i}-bullets-en" data-path="projects.${i}.bullets.en"></textarea></div>
+      <div class="field"><label for="field-projects-${i}-bullets-pt">Bullets PT</label><textarea id="field-projects-${i}-bullets-pt" data-path="projects.${i}.bullets.pt"></textarea></div>
       <div class="row-actions">
         <button type="button" onclick="moveItem('projects',${i},-1)" title="Move up">&#9650;</button>
         <button type="button" onclick="moveItem('projects',${i},1)" title="Move down">&#9660;</button>
@@ -1106,20 +1222,20 @@ function renderSectionEditors(){
   const sk = document.getElementById('skills-editor');
   sk.innerHTML = cv.skills.map((s,i)=>`
     <div class="item-card">
-      <div class="field"><label>Category EN</label><input value="${esc(s.cat.en)}" oninput="cv.skills[${i}].cat.en=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Category PT</label><input value="${esc(s.cat.pt)}" oninput="cv.skills[${i}].cat.pt=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Items EN</label><textarea oninput="cv.skills[${i}].items.en=this.value;scheduleSave();renderResume()">${esc(s.items.en)}</textarea></div>
-      <div class="field"><label>Items PT</label><textarea oninput="cv.skills[${i}].items.pt=this.value;scheduleSave();renderResume()">${esc(s.items.pt)}</textarea></div>
+      <div class="field"><label for="field-skills-${i}-cat-en">Category EN</label><input id="field-skills-${i}-cat-en" data-path="skills.${i}.cat.en"></div>
+      <div class="field"><label for="field-skills-${i}-cat-pt">Category PT</label><input id="field-skills-${i}-cat-pt" data-path="skills.${i}.cat.pt"></div>
+      <div class="field"><label for="field-skills-${i}-items-en">Items EN</label><textarea id="field-skills-${i}-items-en" data-path="skills.${i}.items.en"></textarea></div>
+      <div class="field"><label for="field-skills-${i}-items-pt">Items PT</label><textarea id="field-skills-${i}-items-pt" data-path="skills.${i}.items.pt"></textarea></div>
       <div class="row-actions"><button type="button" class="rm" onclick="removeItem('skills',${i})">Remove</button></div>
     </div>`).join('');
 
   const edu = document.getElementById('edu-editor');
   edu.innerHTML = cv.education.map((e,i)=>`
     <div class="item-card">
-      <div class="field"><label>Title EN</label><input value="${esc(e.title.en)}" oninput="cv.education[${i}].title.en=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Title PT</label><input value="${esc(e.title.pt)}" oninput="cv.education[${i}].title.pt=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Meta EN</label><input value="${esc(e.meta.en)}" oninput="cv.education[${i}].meta.en=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Meta PT</label><input value="${esc(e.meta.pt)}" oninput="cv.education[${i}].meta.pt=this.value;scheduleSave();renderResume()"></div>
+      <div class="field"><label for="field-education-${i}-title-en">Title EN</label><input id="field-education-${i}-title-en" data-path="education.${i}.title.en"></div>
+      <div class="field"><label for="field-education-${i}-title-pt">Title PT</label><input id="field-education-${i}-title-pt" data-path="education.${i}.title.pt"></div>
+      <div class="field"><label for="field-education-${i}-meta-en">Meta EN</label><input id="field-education-${i}-meta-en" data-path="education.${i}.meta.en"></div>
+      <div class="field"><label for="field-education-${i}-meta-pt">Meta PT</label><input id="field-education-${i}-meta-pt" data-path="education.${i}.meta.pt"></div>
       <div class="row-actions"><button type="button" class="rm" onclick="removeItem('education',${i})">Remove</button></div>
     </div>`).join('');
 
@@ -1127,22 +1243,39 @@ function renderSectionEditors(){
   const cert = document.getElementById('cert-editor');
   cert.innerHTML = certs.map((c,i)=>`
     <div class="item-card">
-      <div class="field"><label>Title EN</label><input value="${esc(c.title.en)}" oninput="cv.certifications[${i}].title.en=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Title PT</label><input value="${esc(c.title.pt)}" oninput="cv.certifications[${i}].title.pt=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Meta EN</label><input value="${esc(c.meta.en)}" oninput="cv.certifications[${i}].meta.en=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Meta PT</label><input value="${esc(c.meta.pt)}" oninput="cv.certifications[${i}].meta.pt=this.value;scheduleSave();renderResume()"></div>
+      <div class="field"><label for="field-certifications-${i}-title-en">Title EN</label><input id="field-certifications-${i}-title-en" data-path="certifications.${i}.title.en"></div>
+      <div class="field"><label for="field-certifications-${i}-title-pt">Title PT</label><input id="field-certifications-${i}-title-pt" data-path="certifications.${i}.title.pt"></div>
+      <div class="field"><label for="field-certifications-${i}-meta-en">Meta EN</label><input id="field-certifications-${i}-meta-en" data-path="certifications.${i}.meta.en"></div>
+      <div class="field"><label for="field-certifications-${i}-meta-pt">Meta PT</label><input id="field-certifications-${i}-meta-pt" data-path="certifications.${i}.meta.pt"></div>
       <div class="row-actions"><button type="button" class="rm" onclick="removeItem('certifications',${i})">Remove</button></div>
     </div>`).join('');
 
-  const pubs = cv.publications || [];
   const pub = document.getElementById('pub-editor');
-  pub.innerHTML = pubs.map((p,i)=>`
+  pub.innerHTML = cv.publications.map((p,i)=>`
     <div class="item-card">
-      <div class="field"><label>Title EN</label><input value="${esc(p.title.en)}" oninput="cv.publications[${i}].title.en=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Title PT</label><input value="${esc(p.title.pt)}" oninput="cv.publications[${i}].title.pt=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Meta EN</label><input value="${esc(p.meta.en)}" oninput="cv.publications[${i}].meta.en=this.value;scheduleSave();renderResume()"></div>
-      <div class="field"><label>Meta PT</label><input value="${esc(p.meta.pt)}" oninput="cv.publications[${i}].meta.pt=this.value;scheduleSave();renderResume()"></div>
-      <div class="row-actions"><button type="button" class="rm" onclick="removeItem('publications',${i})">Remove</button></div>
+      <div class="field">
+        <label for="pub-${i}-doi">DOI</label>
+        <input id="pub-${i}-doi" data-path="publications.${i}.doi" spellcheck="false" aria-describedby="doi-error-${i}" placeholder="10.1234/example">
+        <div class="field-error" id="doi-error-${i}"></div>
+      </div>
+      ${['en','pt'].map(l=>`
+        <div class="field">
+          <label for="pub-${i}-title-${l}">Title ${l.toUpperCase()}</label>
+          <textarea id="pub-${i}-title-${l}" data-path="publications.${i}.title.${l}"></textarea>
+        </div>
+        <div class="field">
+          <label for="pub-${i}-meta-${l}">Venue, status and date ${l.toUpperCase()}</label>
+          <input id="pub-${i}-meta-${l}" data-path="publications.${i}.meta.${l}">
+        </div>
+        <div class="field">
+          <label for="pub-${i}-description-${l}">Description ${l.toUpperCase()}</label>
+          <textarea id="pub-${i}-description-${l}" data-path="publications.${i}.description.${l}" rows="4"></textarea>
+        </div>`).join('')}
+      <div class="row-actions">
+        <button type="button" onclick="moveItem('publications',${i},-1)" aria-label="Move publication up">&#9650;</button>
+        <button type="button" onclick="moveItem('publications',${i},1)" aria-label="Move publication down">&#9660;</button>
+        <button type="button" class="rm" onclick="removeItem('publications',${i})">Remove</button>
+      </div>
     </div>`).join('');
 }
 
@@ -1177,8 +1310,9 @@ function addCertification(){
 }
 function addPublication(){
   if (!Array.isArray(cv.publications)) cv.publications = [];
-  cv.publications.push({title:{en:'Publication title',pt:'Título da publicação'}, meta:{en:'Venue • Status',pt:'Veículo • Status'}});
+  cv.publications.push({title:{en:'Publication title',pt:'Título da publicação'}, meta:{en:'Venue • Status',pt:'Veículo • Status'}, doi:'', description:{en:'',pt:''}});
   scheduleSave(); renderAll(); toast('Publication added');
+  document.querySelector('#pub-editor .item-card:last-child input').focus();
 }
 function removeItem(key, i){
   if (!confirm('Remove this item?')) return;
@@ -1194,7 +1328,7 @@ function moveItem(key, i, dir){
 
 function ce(attr, html){
   if (mode !== 'edit') return html;
-  return `<span contenteditable="true" data-bind="${attr}" spellcheck="true">${html}</span>`;
+  return `<span contenteditable="plaintext-only" data-bind="${attr}" spellcheck="true">${html}</span>`;
 }
 
 function renderResume(){
@@ -1218,8 +1352,8 @@ function renderResume(){
 
   const projects = cv.projects.map((p,i)=>{
     const links = [];
-    if (p.live) links.push(`<strong>${t.live}:</strong> <a href="${esc(p.live)}" target="_blank">${esc(githubLabel(p.live))}</a>`);
-    if (p.repo) links.push(`<strong>${t.repo}:</strong> <a href="${esc(p.repo)}" target="_blank">${esc(githubLabel(p.repo))}</a>`);
+    if (p.live) links.push(`<strong>${t.live}:</strong> ${webLink(p.live, githubLabel(p.live))}`);
+    if (p.repo) links.push(`<strong>${t.repo}:</strong> ${webLink(p.repo, githubLabel(p.repo))}`);
     const linkLi = links.length ? `<li>${links.join(' · ')}</li>` : '';
     const bullets = (p.bullets[L]||[]).map((b,bi)=>`<li>${ce(`projects.${i}.bullets.${L}.${bi}`, esc(b))}</li>`).join('');
     return `<div class="job">
@@ -1254,12 +1388,21 @@ function renderResume(){
       </div>
     </div>`).join('');
 
-  const pubs = (cv.publications||[]).map((p,i)=>`
-    <div class="job pub">
+  const pubs = cv.publications.map((p,i)=>{
+    const doi = p.doi && validId('doi', p.doi) ? webLink('https://doi.org/' + p.doi, 'DOI ' + p.doi) : '';
+    const description = p.description[L];
+    return `<div class="job pub">
       <div class="pub-title">${ce(`publications.${i}.title.${L}`, esc(p.title[L]))}</div>
-      <div class="pub-meta">${ce(`publications.${i}.meta.${L}`, esc(p.meta[L]))}<button type="button" class="inline-rm" onclick="removeItem('publications',${i})">X</button></div>
-    </div>`).join('');
-  const pubsSection = pubs ? `<section class="pubs-section"><div class="pubs-block"><h3>${t.pubs}</h3>${pubs}</div></section>` : '';
+      <div class="pub-meta">
+        <span>${ce(`publications.${i}.meta.${L}`, esc(p.meta[L]))}</span>
+        ${doi}
+        <button type="button" class="inline-rm" onclick="removeItem('publications',${i})" aria-label="Remove publication">X</button>
+      </div>
+      ${description ? `<p class="pub-description">${ce(`publications.${i}.description.${L}`, esc(description))}</p>` : ''}
+    </div>`;
+  }).join('');
+  const pubsSection = pubs ? `<section class="pubs-section"><h3>${t.pubs}</h3>${pubs}</section>` : '';
+  const orcid = cv.orcid && validId('orcid', cv.orcid) ? webLink('https://orcid.org/' + cv.orcid, 'ORCID ' + cv.orcid) : '';
 
   document.getElementById('resume').innerHTML = `
     <header>
@@ -1269,18 +1412,19 @@ function renderResume(){
         <span>${ce(`location.${L}`, esc(cv.location[L]))}</span>
         <span><a href="mailto:${esc(cv.email)}">${ce('email', esc(cv.email))}</a></span>
         <span>${ce('phone', esc(cv.phone))}</span>
-        <span><a href="${esc(cv.github)}" target="_blank">${esc(gh)}</a></span>
-        <span><a href="${esc(cv.linkedin)}" target="_blank">${esc(li)}</a></span>
+        <span>${webLink(cv.github, gh)}</span>
+        <span>${webLink(cv.linkedin, li)}</span>
+        ${orcid}
       </div>
     </header>
     <div class="summary"><p>${ce(`summary.${L}`, esc(cv.summary[L]))}</p></div>
+    ${pubsSection}
     <section><h3>${t.exp}</h3>${jobs}</section>
     <section><h3>${t.projects}</h3>${projects}</section>
     <section><h3>${t.skills}</h3><div class="skills-grid">${skills}</div></section>
     <section><h3>${t.edu}</h3>${edu}</section>
     <section><h3>${t.certs}</h3>${certs}</section>
-    ${pubsSection}
-    <section><h3>${t.langs}</h3><div class="skill-category"><p>${ce(`languages.${L}`, cv.languages[L])}</p></div></section>
+    <section><h3>${t.langs}</h3><div class="skill-category"><p>${ce(`languages.${L}`, formatLanguages(cv.languages[L]))}</p></div></section>
   `;
 
   if (mode === 'edit') {
@@ -1288,32 +1432,22 @@ function renderResume(){
       el.addEventListener('input', () => {
         const path = el.dataset.bind;
         // languages may contain HTML strong tags — allow HTML
-        if (path.startsWith('languages.')) setByPath(cv, path, el.innerHTML);
+        if (path.startsWith('languages.')) setByPath(cv, path, el.innerHTML.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
         else setByPath(cv, path, el.innerText);
         scheduleSave();
-        // sync scalar panel fields without rebuilding editors (preserve focus)
-        syncScalarPanelFromCV();
-      });
-      el.addEventListener('blur', () => {
-        // rebuild panel editors on blur so list editors stay consistent
-        fillPanelScalars();
+        // One array of bullet points corresponds to one multiline field.
+        const panelPath = path.replace(/\.\d+$/, '');
+        const field = document.querySelector('#side-panel [data-path="' + panelPath + '"]');
+        if (field) fillPanelInput(field);
       });
     });
   }
 }
 
-function syncScalarPanelFromCV(){
-  document.querySelectorAll('[data-path]').forEach(el=>{
-    if (document.activeElement === el) return;
-    const v = getByPath(cv, el.dataset.path);
-    if (el.id === 'f-lang-en' || el.id === 'f-lang-pt') el.value = v || '';
-    else el.value = v == null ? '' : String(v).replace(/<\/?strong>/g,'');
-  });
-}
-
 function renderAll(){
-  fillPanelScalars();
   renderSectionEditors();
+  bindPanelInputs();
+  document.querySelectorAll('#side-panel [data-path]').forEach(fillPanelInput);
   renderResume();
 }
 
@@ -1322,14 +1456,34 @@ function scheduleSave(){
   saveTimer = setTimeout(saveLocal, 600);
   setStatus('Unsaved changes…');
 }
-function saveLocal(silent){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cv));
-  if (silent) return;
-  setStatus('Draft saved · ' + new Date().toLocaleTimeString());
-  toast('Draft saved locally');
+function saveLocal(silent) {
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cv));
+  } catch {
+    setStatus('Could not save locally. Export JSON to keep your edits.');
+    return false;
+  }
+  if (!silent) {
+    setStatus('Draft saved · ' + new Date().toLocaleTimeString());
+    toast('Draft saved locally');
+  }
+  return true;
 }
 async function publishCv(){
-  saveLocal(true);
+  const invalid = document.querySelector('#side-panel [aria-invalid="true"]');
+  if (invalid) {
+    setMode('edit');
+    invalid.focus();
+    setStatus('Check the highlighted identifier before publishing.');
+    return;
+  }
+  const button = document.getElementById('btn-publish');
+  if (button.disabled) return;
+  button.disabled = true;
+  const saved = saveLocal(true);
+  const failed = saved ? 'Draft saved locally · publish failed' : 'Publish failed. Export JSON to keep your edits.';
   setStatus('Publishing…');
   try {
     const res = await fetch('/api/cv', {
@@ -1345,26 +1499,108 @@ async function publishCv(){
         if (body && body.error) message = body.error;
       } catch (e) {}
       toast(message);
-      setStatus('Draft saved locally · publish failed');
+      setStatus(failed);
       return;
     }
     toast('Published');
     setStatus('Published · ' + new Date().toLocaleTimeString());
   } catch (e) {
     toast('Publish failed');
-    setStatus('Draft saved locally · publish failed');
+    setStatus(failed);
+  } finally {
+    button.disabled = false;
   }
 }
-function loadLocal(){
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw);
-  } catch(e){ return null; }
+// Length + FNV-1a of the v1.2.x factory text. Match each language separately
+// so a customized paragraph or status always survives the upgrade.
+const legacyText = {
+  headline: { en: ['160:411e0098'], pt: ['172:78dbd867'] },
+  summary: { en: ['1049:fc231457', '1049:a882a310'], pt: ['1133:2d90968e', '1133:ef973be7'] },
+  meta: { en: ['106:5bee0a9f', '126:15cda118'], pt: ['104:d4de8c34', '129:f43524fb'] }
+};
+function isLegacyText(key, language, value) {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
+  return legacyText[key][language].includes(value.length + ':' + (hash >>> 0).toString(16));
 }
+
+function prepareCV(data, importing = false) {
+  const string = value => typeof value === 'string';
+  const strings = value => Array.isArray(value) && value.every(string);
+  const bilingual = (value, test = string) => value && test(value.en) && test(value.pt);
+  const check = (ok, field) => {
+    if (!ok) throw new Error('Invalid CV field: ' + field);
+  };
+  check(data && string(data.name) && (!importing || data.name.trim()), 'name');
+  const owner = data.name.trim() === DEFAULT_CV.name;
+  const legacy = owner && data.orcid === undefined && data.stack === undefined;
+  for (const key of ['headline', 'location', 'summary', 'languages']) check(bilingual(data[key]), key);
+  for (const key of ['email', 'phone', 'github', 'linkedin']) check(string(data[key]), key);
+  for (const key of ['certifications', 'publications']) {
+    if (data[key] === undefined) data[key] = owner ? deepClone(DEFAULT_CV[key]) : [];
+  }
+  for (const key of ['experience', 'projects', 'education', 'certifications', 'publications']) {
+    check(Array.isArray(data[key]), key);
+    data[key].forEach((entry, i) => {
+      const field = key + '.' + i;
+      check(entry && bilingual(entry.title) && bilingual(entry.meta), field);
+      if (key === 'experience' || key === 'projects') check(bilingual(entry.bullets, strings), field + '.bullets');
+      if (key === 'projects') {
+        for (const link of ['live', 'repo']) check(entry[link] === undefined || string(entry[link]), field + '.' + link);
+      }
+    });
+  }
+  check(Array.isArray(data.skills) && data.skills.every(s => s && bilingual(s.cat) && bilingual(s.items)), 'skills');
+
+  if (data.orcid === undefined) data.orcid = owner ? DEFAULT_CV.orcid : '';
+  if (data.stack === undefined) data.stack = owner ? [...DEFAULT_CV.stack] : [];
+  check(string(data.orcid), 'orcid');
+  data.orcid = normalizeId('orcid', data.orcid);
+  check(!importing || validId('orcid', data.orcid), 'orcid');
+  check(strings(data.stack), 'stack');
+
+  if (legacy) {
+    for (const key of ['headline', 'summary']) {
+      for (const l of ['en', 'pt']) {
+        if (isLegacyText(key, l, data[key][l])) data[key][l] = DEFAULT_CV[key][l];
+      }
+    }
+    for (const project of data.projects) {
+      if (project.live === 'https://portal.groupabz.com' && project.repo === 'https://github.com/Caiolinooo/EmployeeHub') {
+        project.repo = '';
+      }
+    }
+    const research = DEFAULT_CV.skills.find(skill => skill.cat.en === 'LLM research');
+    if (research && data.skills.length && !data.skills.some(s => s.cat.en === research.cat.en || s.cat.pt === research.cat.pt)) {
+      data.skills.unshift(deepClone(research));
+    }
+  }
+
+  const isPaper = pub => /^HLME-Ouroboros\b/i.test(pub.title.en) || /^HLME-Ouroboros\b/i.test(pub.title.pt);
+  const paper = DEFAULT_CV.publications.find(isPaper);
+  data.publications.forEach((pub, i) => {
+    const source = owner && isPaper(pub) ? paper : null;
+    if (pub.doi === undefined) pub.doi = source?.doi ?? '';
+    check(string(pub.doi), 'publications.' + i + '.doi');
+    pub.doi = normalizeId('doi', pub.doi);
+    check(!importing || validId('doi', pub.doi), 'publications.' + i + '.doi');
+    if (pub.description === undefined) pub.description = {};
+    const desc = pub.description;
+    check(desc && typeof desc === 'object' && !Array.isArray(desc), 'publications.' + i + '.description');
+    for (const l of ['en', 'pt']) {
+      if (desc[l] === undefined) desc[l] = source?.description[l] ?? '';
+      check(string(desc[l]), 'publications.' + i + '.description.' + l);
+      if (legacy && source && isLegacyText('meta', l, pub.meta[l])) pub.meta[l] = source.meta[l];
+    }
+  });
+  return data;
+}
+
 function resetCV(){
-  if (!confirm('Reset to factory default (includes CloudSec + ABZ suite projects)? This clears localStorage.')) return;
-  localStorage.removeItem(STORAGE_KEY);
+  if (!confirm('Replace the local draft with the default CV?')) return;
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  try { localStorage.removeItem(STORAGE_KEY); } catch {}
   cv = deepClone(DEFAULT_CV);
   renderAll();
   toast('Reset to default');
@@ -1385,11 +1621,14 @@ function importJSON(ev){
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const data = JSON.parse(reader.result);
-      if (!data.name || !data.experience) throw new Error('Invalid CV JSON');
-      cv = data;
-      saveLocal();
+      const next = prepareCV(JSON.parse(reader.result), true);
+      // Validate the entire object before replacing either the live CV or its draft.
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      cv = next;
       renderAll();
+      setStatus('Imported as a local draft');
       toast('JSON imported');
     } catch(e){
       alert('Import failed: ' + e.message);
@@ -1403,33 +1642,24 @@ function exportHTML(){
   const prev = mode;
   mode = 'preview';
   renderResume();
-  const resumeHTML = document.getElementById('resume').innerHTML;
+  const resume = document.getElementById('resume').cloneNode(true);
+  resume.querySelectorAll('button').forEach(button => button.remove());
   mode = prev;
   renderResume();
   const doc = `<!DOCTYPE html>
-<html lang="${lang}">
+<html lang="${lang === 'pt' ? 'pt-BR' : 'en'}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${esc(cv.name)} - Resume</title>
+<title>${esc(cv.name)} - ${lang === 'pt' ? 'Currículo' : 'Resume'}</title>
 <style>
-:root{--bg:#fff;--text:#24292e;--muted:#586069;--accent:#0366d6;--border:#eaecef;--btn-bg:#f6f8fa;}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--text);line-height:1.55;max-width:850px;margin:0 auto;padding:36px 20px;background:#fff;}
-a{color:var(--accent);text-decoration:none;} a:hover{text-decoration:underline;}
-header{margin-bottom:24px;} h1{font-size:30px;margin:0 0 4px;letter-spacing:-.5px;}
-.headline{font-size:17px;color:var(--muted);font-weight:400;margin:0 0 12px;}
-.contact{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px;}
-.summary{font-size:14px;margin-bottom:22px;}
-h3{font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);padding-bottom:6px;margin:28px 0 14px;}
-.job{margin-bottom:18px;} .job-header{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:baseline;width:100%;margin-bottom:6px;} .job-title{font-weight:600;font-size:15px;text-align:left;min-width:0;} .job-meta{font-size:13px;color:var(--muted);text-align:right;white-space:normal;max-width:46%;justify-self:end;}
-.job-details{margin:0;padding-left:18px;font-size:13.5px;} .job-details li{margin-bottom:6px;}
-.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:13.5px;}
-.skill-category strong{display:block;margin-bottom:4px;} .skill-category p{margin:0;color:var(--muted);}
-@media print{@page{size:A4;margin:1.4cm 1.1cm;} body{padding:0;} .job,tr,.skill-category{break-inside:avoid;page-break-inside:avoid;} h3,.job-header{break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid;} section{break-inside:auto;page-break-inside:auto;} a{color:#000;text-decoration:none;} }
+${document.querySelector('head style').textContent}
+body { background: #fff; }
+#resume { margin: 0 auto; border: none; box-shadow: none; }
 </style>
 </head>
 <body>
-${resumeHTML}
+${resume.outerHTML}
 </body>
 </html>`;
   const blob = new Blob([doc], {type:'text/html'});
@@ -1488,43 +1718,24 @@ async function exportPDF(){
   }
 }
 
-function init(){
-  cv = loadLocal() || deepClone(DEFAULT_CV);
-  if (!Array.isArray(cv.certifications)) cv.certifications = deepClone(DEFAULT_CV.certifications || []);
-  if (!Array.isArray(cv.publications)) cv.publications = deepClone(DEFAULT_CV.publications || []);
-  // ensure CloudSec + ABZ suite projects exist even on older localStorage (merge-by-key)
-  function projectKey(p){
-    const repo = (p.repo||'').toLowerCase();
-    const live = (p.live||'').toLowerCase();
-    const t = ((p.title&&p.title.en)||'').toLowerCase();
-    if (repo.includes('cloudsec-finops-auditor') || live.includes('cloudsec-finops-auditor') || t.includes('cloudsec')) return 'cloudsec';
-    if (repo.includes('employeehub') || live.includes('employee-hub') || t.includes('portal abz') || t.includes('employeehub')) return 'portal';
-    if (repo.includes('pontoflow') || t.includes('pontoflow') || t.includes('timesheet manager')) return 'pontoflow';
-    if (repo.includes('invoice_abz') || t.includes('invoice abz')) return 'invoice';
-    if (t.includes('model context protocol') || t.includes('mcp')) return 'mcp';
-    return repo || live || t || JSON.stringify(p.title||{});
+function init() {
+  let status = 'Default CV loaded';
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      cv = prepareCV(JSON.parse(raw));
+      status = 'Local draft loaded';
+    }
+  } catch {
+    status = 'Could not load the local draft. Showing the default CV.';
   }
-  const defProjects = deepClone(DEFAULT_CV.projects||[]);
-  const existing = cv.projects||[];
-  const byKey = new Map();
-  existing.forEach(p => { byKey.set(projectKey(p), p); });
-  // Prefer DEFAULT order: CloudSec, Portal, PontoFlow, Invoice, MCP; keep any extras after
-  const ordered = [];
-  const used = new Set();
-  defProjects.forEach(dp => {
-    const k = projectKey(dp);
-    ordered.push(byKey.has(k) ? byKey.get(k) : dp);
-    used.add(k);
-  });
-  existing.forEach(p => {
-    const k = projectKey(p);
-    if (!used.has(k)) { ordered.push(p); used.add(k); }
-  });
-  cv.projects = ordered;
-  bindPanelInputs();
+  if (!cv) cv = deepClone(DEFAULT_CV);
   renderAll();
-  setStatus(localStorage.getItem(STORAGE_KEY) ? 'Loaded from localStorage' : 'Default CV loaded');
+  setStatus(status);
 }
+window.addEventListener('pagehide', () => {
+  if (saveTimer) saveLocal(true);
+});
 init();
 </script>
 </body>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 - 2026-12-22
+
+- Added ORCID and publication DOI fields, bilingual research descriptions and a first-page preprint citation. Updated the profile and research skills in both languages.
+- Published the summary, skill groups, technology tags and plain-text language levels through the public CV API. Existing records and local drafts keep custom content. Older tabs must reload before publishing.
+- Improved mobile editing, link validation, draft recovery and synchronization between inline edits and the side panel. Refreshed both PDF samples.
+
 ## 1.2.2 - 2026-12-06
 
 Patch: corrected expected graduation date of the B.S. in Mechanical Engineering at Centro Universitário UniFatecie. The title and the rest of the CV are unchanged.
